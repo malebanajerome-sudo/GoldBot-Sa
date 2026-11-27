@@ -319,6 +319,66 @@ function initialize1mChart() {
     priceLineColor: "#e7bd55"
   });
 
+  // TJR-style session high/low levels. Uses each market's local clock so
+  // London and New York daylight-saving changes are handled automatically.
+  const tjrSessionLines = [];
+  const tjrSessions = [
+    { name: "ASIA", zone: "Asia/Tokyo", start: 9 * 60, end: 15 * 60, color: "#55b8ff" },
+    { name: "LONDON", zone: "Europe/London", start: 8 * 60, end: 11 * 60, color: "#b58cff" },
+    { name: "NEW YORK", zone: "America/New_York", start: 8 * 60 + 30, end: 11 * 60, color: "#e7bd55" }
+  ];
+
+  function tjrParts(timestamp, zone) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date(timestamp * 1000));
+    const out = {};
+    for (const part of parts) out[part.type] = part.value;
+    return out;
+  }
+
+  function updateTJRSessionIndicator(data) {
+    for (const line of tjrSessionLines) candles.removePriceLine(line);
+    tjrSessionLines.length = 0;
+
+    for (const session of tjrSessions) {
+      const grouped = new Map();
+      for (const candle of data) {
+        const local = tjrParts(candle.time, session.zone);
+        const minute = Number(local.hour) * 60 + Number(local.minute);
+        if (minute < session.start || minute >= session.end) continue;
+
+        const day = `${local.year}-${local.month}-${local.day}`;
+        const current = grouped.get(day) || { high: -Infinity, low: Infinity };
+        current.high = Math.max(current.high, candle.high);
+        current.low = Math.min(current.low, candle.low);
+        grouped.set(day, current);
+      }
+
+      if (!grouped.size) continue;
+      const latestDay = [...grouped.keys()].sort().at(-1);
+      const range = grouped.get(latestDay);
+      const highLine = candles.createPriceLine({
+        price: range.high,
+        color: session.color,
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `${session.name} H`
+      });
+      const lowLine = candles.createPriceLine({
+        price: range.low,
+        color: session.color,
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `${session.name} L`
+      });
+      tjrSessionLines.push(highLine, lowLine);
+    }
+  }
+
   function getTime(value) {
     if (typeof value === "number") {
       return Math.floor(value > 1e12 ? value / 1000 : value);
@@ -379,6 +439,7 @@ function initialize1mChart() {
       }
 
       candles.setData(data);
+      updateTJRSessionIndicator(data);
 
       const latest = data[data.length - 1];
 
@@ -638,6 +699,66 @@ waitForChartLibrary();
     lastValueVisible: true
   });
 
+  // TJR-style session high/low levels. Uses each market's local clock so
+  // London and New York daylight-saving changes are handled automatically.
+  const tjrSessionLines = [];
+  const tjrSessions = [
+    { name: "ASIA", zone: "Asia/Tokyo", start: 9 * 60, end: 15 * 60, color: "#55b8ff" },
+    { name: "LONDON", zone: "Europe/London", start: 8 * 60, end: 11 * 60, color: "#b58cff" },
+    { name: "NEW YORK", zone: "America/New_York", start: 8 * 60 + 30, end: 11 * 60, color: "#e7bd55" }
+  ];
+
+  function tjrParts(timestamp, zone) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date(timestamp * 1000));
+    const out = {};
+    for (const part of parts) out[part.type] = part.value;
+    return out;
+  }
+
+  function updateTJRSessionIndicator(data) {
+    for (const line of tjrSessionLines) candles.removePriceLine(line);
+    tjrSessionLines.length = 0;
+
+    for (const session of tjrSessions) {
+      const grouped = new Map();
+      for (const candle of data) {
+        const local = tjrParts(candle.time, session.zone);
+        const minute = Number(local.hour) * 60 + Number(local.minute);
+        if (minute < session.start || minute >= session.end) continue;
+
+        const day = `${local.year}-${local.month}-${local.day}`;
+        const current = grouped.get(day) || { high: -Infinity, low: Infinity };
+        current.high = Math.max(current.high, candle.high);
+        current.low = Math.min(current.low, candle.low);
+        grouped.set(day, current);
+      }
+
+      if (!grouped.size) continue;
+      const latestDay = [...grouped.keys()].sort().at(-1);
+      const range = grouped.get(latestDay);
+      const highLine = candles.createPriceLine({
+        price: range.high,
+        color: session.color,
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `${session.name} H`
+      });
+      const lowLine = candles.createPriceLine({
+        price: range.low,
+        color: session.color,
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `${session.name} L`
+      });
+      tjrSessionLines.push(highLine, lowLine);
+    }
+  }
+
   function getArray(json) {
     if (Array.isArray(json)) return json;
 
@@ -727,6 +848,7 @@ waitForChartLibrary();
       ];
 
       candles.setData(unique);
+      updateTJRSessionIndicator(unique);
 
       const latest = unique[unique.length - 1];
 
