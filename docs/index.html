@@ -217,6 +217,15 @@
 
   <div id="gb-gold-chart-1m" style="width:100%;height:320px;"></div>
 
+<style>
+.gb-drawing-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0;padding:7px;background:#171a21;border:1px solid #30343e;border-radius:8px;font:10px Arial,sans-serif}
+.gb-drawing-toolbar .gb-draw-label{color:#e7bd55;font-weight:800;letter-spacing:1px;margin:0 4px}
+.gb-drawing-toolbar button{background:#222630;color:#c8cbd2;border:1px solid #3a3f4b;border-radius:5px;padding:6px 8px;font-size:10px;cursor:pointer}
+.gb-drawing-toolbar button.active{background:rgba(231,189,85,.18);border-color:#e7bd55;color:#e7bd55}
+.gb-drawing-layer{position:absolute;inset:0;width:100%;height:100%;z-index:5;overflow:visible;touch-action:none;pointer-events:none}
+</style>
+
+
   <div style="display:flex;justify-content:space-between;border-top:1px solid #292c33;
     margin-top:10px;padding-top:10px;font-size:9px;color:#777d89;">
     <span>DATA: BIQUOTE</span>
@@ -379,6 +388,120 @@ function initialize1mChart() {
     }
   }
 
+  // Interactive chart drawings (kept locally on this device; no backend changes).
+  function installDrawingTools(chart, candles, chartElement, storageKey) {
+    chartElement.style.position = "relative";
+    const toolbar = document.createElement("div");
+    toolbar.className = "gb-drawing-toolbar";
+    toolbar.innerHTML = `
+      <span class="gb-draw-label">DRAW</span>
+      <button type="button" data-tool="select" class="active">Cursor</button>
+      <button type="button" data-tool="trend">Trend</button>
+      <button type="button" data-tool="horizontal">水平 Line</button>
+      <button type="button" data-tool="rectangle">Rectangle</button>
+      <button type="button" data-tool="fib">Fib</button>
+      <button type="button" data-tool="vertical">Vertical</button>
+      <button type="button" data-action="undo">Undo</button>
+      <button type="button" data-action="clear">Clear</button>`;
+    chartElement.parentNode.insertBefore(toolbar, chartElement);
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "gb-drawing-layer");
+    svg.setAttribute("aria-label", "Chart drawing layer");
+    chartElement.appendChild(svg);
+
+    let drawings = [];
+    try { drawings = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (!Array.isArray(drawings)) drawings = []; } catch (_) { drawings = []; }
+    let activeTool = "select";
+    let draft = null;
+    let dragging = false;
+
+    function save() { try { localStorage.setItem(storageKey, JSON.stringify(drawings)); } catch (_) {} }
+    function pointFromEvent(event) {
+      const rect = svg.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const time = chart.timeScale().coordinateToTime(x);
+      const price = candles.coordinateToPrice(y);
+      if (time == null || !Number.isFinite(price)) return null;
+      return { time: typeof time === "number" ? time : time.timestamp, price };
+    }
+    function xy(point) {
+      const x = chart.timeScale().timeToCoordinate(point.time);
+      const y = candles.priceToCoordinate(point.price);
+      return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+    }
+    function line(x1,y1,x2,y2,color="#e7bd55",dash="") {
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.7" ${dash ? `stroke-dasharray="${dash}"` : ""} />`;
+    }
+    function render() {
+      const width = chartElement.clientWidth, height = chartElement.clientHeight;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      let html = "";
+      const all = draft ? [...drawings, draft] : drawings;
+      for (const d of all) {
+        const a = xy(d.a), b = xy(d.b || d.a);
+        if (!a || !b) continue;
+        if (d.type === "trend") html += line(a.x,a.y,b.x,b.y);
+        else if (d.type === "horizontal") html += line(0,a.y,width-62,a.y,"#55b8ff","6 4");
+        else if (d.type === "vertical") html += line(a.x,0,a.x,height-25,"#b58cff","6 4");
+        else if (d.type === "rectangle") {
+          const x=Math.min(a.x,b.x), y=Math.min(a.y,b.y), w=Math.abs(b.x-a.x), h=Math.abs(b.y-a.y);
+          html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(231,189,85,.10)" stroke="#e7bd55" stroke-width="1.5" />`;
+        } else if (d.type === "fib") {
+          const levels=[0,.236,.382,.5,.618,.786,1];
+          const top=Math.min(a.y,b.y), bottom=Math.max(a.y,b.y), left=Math.min(a.x,b.x), right=Math.max(a.x,b.x);
+          levels.forEach((v)=>{ const y=top+(bottom-top)*v; html += line(left,y,right,y,"#b58cff","5 3"); html += `<text x="${right-3}" y="${y-3}" fill="#d4baff" font-size="10" text-anchor="end">${(v*100).toFixed(1)}%</text>`; });
+        }
+      }
+      svg.innerHTML = html;
+    }
+    toolbar.addEventListener("click", event => {
+      const button = event.target.closest("button"); if (!button) return;
+      if (button.dataset.tool) {
+        activeTool = button.dataset.tool;
+        toolbar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active", b === button));
+        svg.style.pointerEvents = activeTool === "select" ? "none" : "auto";
+        svg.style.cursor = activeTool === "select" ? "default" : "crosshair";
+      } else if (button.dataset.action === "undo") { drawings.pop(); save(); render(); }
+      else if (button.dataset.action === "clear") { drawings = []; save(); render(); }
+    });
+    svg.style.pointerEvents = "none";
+    svg.addEventListener("pointerdown", event => {
+      if (activeTool === "select") return;
+      const point = pointFromEvent(event); if (!point) return;
+      dragging = true; draft = { type: activeTool, a: point, b: point };
+      svg.setPointerCapture(event.pointerId); render();
+    });
+    svg.addEventListener("pointermove", event => {
+      if (!dragging || !draft) return;
+      const point = pointFromEvent(event); if (!point) return;
+      draft.b = activeTool === "horizontal" ? { time: point.time, price: draft.a.price } :
+                activeTool === "vertical" ? { time: draft.a.time, price: point.price } : point;
+      render();
+    });
+    function finish(event) {
+      if (!dragging || !draft) return;
+      const point = pointFromEvent(event);
+      if (point) draft.b = activeTool === "horizontal" ? { time: point.time, price: draft.a.price } :
+                           activeTool === "vertical" ? { time: draft.a.time, price: point.price } : point;
+      if (draft.type === "horizontal") draft.b = { ...draft.a };
+      if (draft.type === "vertical") draft.b = { ...draft.a };
+      drawings.push(draft); draft = null; dragging = false; save(); render();
+    }
+    svg.addEventListener("pointerup", finish);
+    svg.addEventListener("pointercancel", finish);
+    chart.timeScale().subscribeVisibleTimeRangeChange(render);
+    chart.subscribeCrosshairMove(() => { if (draft) render(); });
+    new ResizeObserver(render).observe(chartElement);
+    render();
+    return { render };
+  }
+
+  const drawingTools = installDrawingTools(chart, candles, chartElement, "goldbot-drawings-1m-v1");
+
+
+
   function getTime(value) {
     if (typeof value === "number") {
       return Math.floor(value > 1e12 ? value / 1000 : value);
@@ -440,6 +563,7 @@ function initialize1mChart() {
 
       candles.setData(data);
       updateTJRSessionIndicator(data);
+      drawingTools.render();
 
       const latest = data[data.length - 1];
 
@@ -774,6 +898,118 @@ waitForChartLibrary();
     throw new Error("Unexpected candle data format");
   }
 
+  // Interactive chart drawings (kept locally on this device; no backend changes).
+  function installDrawingTools(chart, candles, chartElement, storageKey) {
+    chartElement.style.position = "relative";
+    const toolbar = document.createElement("div");
+    toolbar.className = "gb-drawing-toolbar";
+    toolbar.innerHTML = `
+      <span class="gb-draw-label">DRAW</span>
+      <button type="button" data-tool="select" class="active">Cursor</button>
+      <button type="button" data-tool="trend">Trend</button>
+      <button type="button" data-tool="horizontal">水平 Line</button>
+      <button type="button" data-tool="rectangle">Rectangle</button>
+      <button type="button" data-tool="fib">Fib</button>
+      <button type="button" data-tool="vertical">Vertical</button>
+      <button type="button" data-action="undo">Undo</button>
+      <button type="button" data-action="clear">Clear</button>`;
+    chartElement.parentNode.insertBefore(toolbar, chartElement);
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "gb-drawing-layer");
+    svg.setAttribute("aria-label", "Chart drawing layer");
+    chartElement.appendChild(svg);
+
+    let drawings = [];
+    try { drawings = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (!Array.isArray(drawings)) drawings = []; } catch (_) { drawings = []; }
+    let activeTool = "select";
+    let draft = null;
+    let dragging = false;
+
+    function save() { try { localStorage.setItem(storageKey, JSON.stringify(drawings)); } catch (_) {} }
+    function pointFromEvent(event) {
+      const rect = svg.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const time = chart.timeScale().coordinateToTime(x);
+      const price = candles.coordinateToPrice(y);
+      if (time == null || !Number.isFinite(price)) return null;
+      return { time: typeof time === "number" ? time : time.timestamp, price };
+    }
+    function xy(point) {
+      const x = chart.timeScale().timeToCoordinate(point.time);
+      const y = candles.priceToCoordinate(point.price);
+      return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+    }
+    function line(x1,y1,x2,y2,color="#e7bd55",dash="") {
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.7" ${dash ? `stroke-dasharray="${dash}"` : ""} />`;
+    }
+    function render() {
+      const width = chartElement.clientWidth, height = chartElement.clientHeight;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      let html = "";
+      const all = draft ? [...drawings, draft] : drawings;
+      for (const d of all) {
+        const a = xy(d.a), b = xy(d.b || d.a);
+        if (!a || !b) continue;
+        if (d.type === "trend") html += line(a.x,a.y,b.x,b.y);
+        else if (d.type === "horizontal") html += line(0,a.y,width-62,a.y,"#55b8ff","6 4");
+        else if (d.type === "vertical") html += line(a.x,0,a.x,height-25,"#b58cff","6 4");
+        else if (d.type === "rectangle") {
+          const x=Math.min(a.x,b.x), y=Math.min(a.y,b.y), w=Math.abs(b.x-a.x), h=Math.abs(b.y-a.y);
+          html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(231,189,85,.10)" stroke="#e7bd55" stroke-width="1.5" />`;
+        } else if (d.type === "fib") {
+          const levels=[0,.236,.382,.5,.618,.786,1];
+          const top=Math.min(a.y,b.y), bottom=Math.max(a.y,b.y), left=Math.min(a.x,b.x), right=Math.max(a.x,b.x);
+          levels.forEach((v)=>{ const y=top+(bottom-top)*v; html += line(left,y,right,y,"#b58cff","5 3"); html += `<text x="${right-3}" y="${y-3}" fill="#d4baff" font-size="10" text-anchor="end">${(v*100).toFixed(1)}%</text>`; });
+        }
+      }
+      svg.innerHTML = html;
+    }
+    toolbar.addEventListener("click", event => {
+      const button = event.target.closest("button"); if (!button) return;
+      if (button.dataset.tool) {
+        activeTool = button.dataset.tool;
+        toolbar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active", b === button));
+        svg.style.pointerEvents = activeTool === "select" ? "none" : "auto";
+        svg.style.cursor = activeTool === "select" ? "default" : "crosshair";
+      } else if (button.dataset.action === "undo") { drawings.pop(); save(); render(); }
+      else if (button.dataset.action === "clear") { drawings = []; save(); render(); }
+    });
+    svg.style.pointerEvents = "none";
+    svg.addEventListener("pointerdown", event => {
+      if (activeTool === "select") return;
+      const point = pointFromEvent(event); if (!point) return;
+      dragging = true; draft = { type: activeTool, a: point, b: point };
+      svg.setPointerCapture(event.pointerId); render();
+    });
+    svg.addEventListener("pointermove", event => {
+      if (!dragging || !draft) return;
+      const point = pointFromEvent(event); if (!point) return;
+      draft.b = activeTool === "horizontal" ? { time: point.time, price: draft.a.price } :
+                activeTool === "vertical" ? { time: draft.a.time, price: point.price } : point;
+      render();
+    });
+    function finish(event) {
+      if (!dragging || !draft) return;
+      const point = pointFromEvent(event);
+      if (point) draft.b = activeTool === "horizontal" ? { time: point.time, price: draft.a.price } :
+                           activeTool === "vertical" ? { time: draft.a.time, price: point.price } : point;
+      if (draft.type === "horizontal") draft.b = { ...draft.a };
+      if (draft.type === "vertical") draft.b = { ...draft.a };
+      drawings.push(draft); draft = null; dragging = false; save(); render();
+    }
+    svg.addEventListener("pointerup", finish);
+    svg.addEventListener("pointercancel", finish);
+    chart.timeScale().subscribeVisibleTimeRangeChange(render);
+    chart.subscribeCrosshairMove(() => { if (draft) render(); });
+    new ResizeObserver(render).observe(chartElement);
+    render();
+    return { render };
+  }
+
+  const drawingTools = installDrawingTools(chart, candles, chartElement, "goldbot-drawings-5m-v1");
+
   function getTime(value) {
     if (typeof value === "number") {
       return Math.floor(value > 1000000000000
@@ -849,6 +1085,7 @@ waitForChartLibrary();
 
       candles.setData(unique);
       updateTJRSessionIndicator(unique);
+      drawingTools.render();
 
       const latest = unique[unique.length - 1];
 
