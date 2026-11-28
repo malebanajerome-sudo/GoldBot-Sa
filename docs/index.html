@@ -98,7 +98,7 @@
     }
     button.gold:hover:not(:disabled) { border-color: var(--gold); }
     .stack { margin-top: 12px; }
-    svg.chart { display: block; width: 100%; height: 176px; margin-top: 12px; }
+        svg.chart { display: block; width: 100%; height: 176px; margin-top: 12px; }
     .frames { margin-top: 12px; }
     .frame { border: 1px solid var(--line); border-radius: 16px; background: var(--inset); padding: 14px; }
     .frame-head, .trade-head, .dxy-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -198,7 +198,7 @@
       </div>
     </div>
     <div style="font-size:10px;color:#35c98a;font-weight:700;">
-      <span id="gb-1m-status">CONNECTING</span>
+            <span id="gb-1m-status">CONNECTING</span>
     </div>
   </div>
 
@@ -298,7 +298,8 @@ window.GoldBotMarketClock = window.GoldBotMarketClock || {
     if (v.weekday === "Fri") return minutes >= 23 * 60;
     return false;
   },
-  label: "MARKET CLOSED",
+  
+    label: "MARKET CLOSED",
   message: "Gold trading is closed. Live quotes and market indicators are paused until the market reopens."
 };
 (() => {
@@ -397,8 +398,7 @@ function initialize1mChart() {
         const local = tjrParts(candle.time, session.zone);
         const minute = Number(local.hour) * 60 + Number(local.minute);
         if (minute < session.start || minute >= session.end) continue;
-
-        const day = `${local.year}-${local.month}-${local.day}`;
+                const day = `${local.year}-${local.month}-${local.day}`;
         const current = grouped.get(day) || { high: -Infinity, low: Infinity };
         current.high = Math.max(current.high, candle.high);
         current.low = Math.min(current.low, candle.low);
@@ -498,7 +498,7 @@ function initialize1mChart() {
       out+=`<line class="gb-hit ${selectedIndex===i?"gb-selected":""}" data-hit="${i}" x1="${a.x}" y1="${a.y}" x2="${z.x}" y2="${z.y}"/>`;
       if(selectedIndex===i){out+=`<circle class="gb-handle" data-handle="a" data-hit="${i}" cx="${a.x}" cy="${a.y}" r="6"/>`;if(d.b)out+=`<circle class="gb-handle" data-handle="b" data-hit="${i}" cx="${z.x}" cy="${z.y}" r="6"/>`;out+=txt(a.x+8,a.y-10,"SELECTED · drag handles to edit",c);}
     }menu.classList.toggle("has-selection",selectedIndex>=0);svg.innerHTML=out;}
-    svg.style.pointerEvents="none";
+        svg.style.pointerEvents="none";
     svg.addEventListener("pointerdown",e=>{
       const hit=e.target.closest("[data-hit]");
       if(activeTool==="select"||activeTool==="crosshair"||activeTool==="magnet"){
@@ -659,8 +659,8 @@ waitForChartLibrary();
 </script>
 
 <!-- END 1-MINUTE CHART -->
-    
-    
+
+
     <!-- =========================================
      GOLDBOT-ZA | LIVE XAU/USD CHART
      BiQuote 5-minute candles
@@ -698,7 +698,6 @@ waitForChartLibrary();
   </div>
 
 </section>
-
 <style>
 #goldbot-chart-panel {
   background: #111318;
@@ -898,7 +897,8 @@ waitForChartLibrary();
 
         const day = `${local.year}-${local.month}-${local.day}`;
         const current = grouped.get(day) || { high: -Infinity, low: Infinity };
-        current.high = Math.max(current.high, candle.high);
+
+              current.high = Math.max(current.high, candle.high);
         current.low = Math.min(current.low, candle.low);
         grouped.set(day, current);
       }
@@ -1097,8 +1097,8 @@ waitForChartLibrary();
       timeElement.textContent = "Gold trading paused · awaiting reopening";
       updatedElement.textContent = "Indicators paused for market closure";
       return;
-    }
-    try {
+  }
+       try {
       statusElement.textContent = "UPDATING";
 
       const snapshot = await window.GoldBotSnapshot.get();
@@ -1196,7 +1196,7 @@ waitForChartLibrary();
 </script>
 
 <!-- END GOLDBOT-ZA CHART -->
-    
+
     <div class="section" id="analysis">
       <div>
         <h2>Market intelligence</h2>
@@ -1204,7 +1204,7 @@ waitForChartLibrary();
       </div>
       <button id="refreshButton" class="gold" type="button">Refresh all</button>
     </div>
-    
+
 <section class="panel stack">
   <p class="eyebrow">Hourly chart · BiQuote</p>
   <p class="note">Last 48 completed 1H closes from BiQuote.</p>
@@ -1298,207 +1298,214 @@ waitForChartLibrary();
         <p id="alertNote" class="note">Signal alerts use this browser’s notification permission.</p>
       </div>
     </section>
-
-    <footer>
-      GOLD BOT-ZA · STACKS CO.<br>
-      Gold quote and 1m, 5m and 1h candles from one cached BiQuote market snapshot. Multi-timeframe analysis and SMC are served by Supabase Edge Functions. Signals are paper-only; journal and performance are stored in Supabase.<br>
-      Prices are informational. Signals are not guaranteed outcomes.
-      <div id="lastRefresh"></div>
-    </footer>
-  </main>
-  <nav>
-    <a href="#top">Home</a>
-    <a href="#gold">Gold</a>
-    <a href="#signals">Signals</a>
-    <a href="#analysis">Analysis</a>
-    <a href="#performance">Stats</a>
-  </nav>
-  <script>
-    "use strict";
-    const SUPABASE_URL = "https://ayfdcfvyeqbjslumfgxf.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_t45Mz6GdYDnu05OlIvqJAg_4g2aooQ2";
-    const VAPID_PUBLIC_KEY = "BFlFEoYnrVSUy6-rtaVhUsamSWb9oaQx-0VspwtwSxNukH7H2fjn0XGTyWoTEtiJbTBqEUVbgTA4gL3l6c99n00";
-    const ENDPOINTS = {
-      price: "gold-price-public",
-      signal: "market-signal-v5",
-      lock: "signal-lock",
-      analysis: "market-analysis-v2",
-      journal: "trade-journal",
-      performance: "performance-tracker",
-      dxy: "dxy-indicator",
-      snapshot: "gold-market-snapshot",
-      direction: "live-market-direction",
-      smc: "market-structure-analysis-",
-      candles: "https://biquote.io/api/XAUUSD/ohlc?interval=1h&limit=100",
-      news: "news-hub"
+          age: Number.isFinite(age) ? age : null,
+      marketState: state,
+      timestamp: record.timestamp || null,
+      source: record.source || "BiQuote"
     };
-    const $ = (id) => document.getElementById(id);
-    const NS = "http://www.w3.org/2000/svg";
-    let lastPrice = null;
-    let session = "";
-    let busy = false;
-    let smcBusy = false;
-
-    function el(tag, cls, text) {
-      const node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text != null) node.textContent = text;
-      return node;
-    }
-    function showError(id, message) {
-      const node = $(id);
-      node.replaceChildren();
-      if (!message) return;
-      node.append(el("p", "error", message));
-    }
-    function rec(value) {
-      return value && typeof value === "object" && !Array.isArray(value) ? value : null;
-    }
-    function text(value) { return typeof value === "string" ? value : ""; }
-    function first(object, keys) {
-      if (!object) return undefined;
-      for (const key of keys) if (object[key] != null) return object[key];
-      return undefined;
-    }
-    function clean(value) {
-      return typeof value === "string" && value.trim() ? value.replace(/_/g, " ") : "—";
-    }
-    function fmtMoney(value) {
-      const n = Number(value);
-      return Number.isFinite(n) ? n.toLocaleString("en-US", { style: "currency", currency: "USD" }) : "—";
-    }
-    function fmtNumber(value, decimals = 2) {
-      const n = Number(value);
-      return Number.isFinite(n) ? n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : "—";
-    }
-    function fmtDate(value) {
-      if (value == null || value === "") return "Time not supplied";
-      const d = new Date(String(value));
-      if (Number.isNaN(d.getTime())) return String(value);
-      return new Intl.DateTimeFormat("en-ZA", {
-        timeZone: "Africa/Johannesburg", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).format(d) + " SAST";
-    }
-    
-function fmtSASTDate(value) {
-  if (!value) return "—";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-
-  return new Intl.DateTimeFormat("en-ZA", {
-    timeZone: "Africa/Johannesburg",
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23"
-  }).format(date) + " SAST";
-}
-function fmtCandleAge(value) {
-  if (value === null || value === undefined || value === "") {
-    return "—";
   }
-
-  const minutes = Number(value);
-  if (!Number.isFinite(minutes) || minutes < 0) return "—";
-
-  const total = Math.floor(minutes);
-  const hours = Math.floor(total / 60);
-  const remainder = total % 60;
-
-  return hours > 0
-    ? `${hours}h ${remainder}m (${total} min)`
-    : `${total} min`;
-}
-    function fmtClock(date = new Date()) {
-      return new Intl.DateTimeFormat("en-ZA", {
-        timeZone: "Africa/Johannesburg", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).format(date);
+  function parseSnapshot(snapshot) {
+    const record = assertOk(snapshot, "Market snapshot unavailable.");
+    const price = rec(record.price);
+    const quote = rec(record.quote);
+    const raw = price || quote || record;
+    const value = first(raw, ["price", "mid", "midpoint", "last"]);
+    if (!Number.isFinite(Number(value))) throw new Error("Market snapshot contains no valid gold price.");
+    const diff = Number(first(raw, ["dayDiffPercent", "changePercent", "change_pct"]));
+    const age = Number(first(raw, ["quoteAgeSeconds", "ageSeconds"]));
+    return {
+      price: fmtMoney(value),
+      rawPrice: Number(value),
+      bid: fmtMoney(raw.bid),
+      ask: fmtMoney(raw.ask),
+      spread: fmtNumber(raw.spread, 3),
+      high: fmtMoney(raw.high),
+      low: fmtMoney(raw.low),
+      direction: text(raw.direction) || "—",
+      dayDiff: Number.isFinite(diff) ? (diff > 0 ? "+" : "") + diff.toFixed(2) + "%" : "—",
+      age: Number.isFinite(age) ? age : null,
+      marketState: text(raw.marketState || record.marketState).toLowerCase(),
+      timestamp: raw.timestamp || record.timestamp || null,
+      source: raw.source || record.source || "BiQuote"
+    };
+  }
+  function setMarketClosed() {
+    const message = "Gold trading temporarily paused";
+    ["priceStatus", "signalStatus", "analysisSummary", "dxyStatus", "smcNote", "calendarStatus", "newsStatus", "performanceMode"].forEach(id => {
+      const node = $(id);
+      if (node) node.textContent = message;
+    });
+    $("price").textContent = "MARKET CLOSED";
+    $("priceUpdated").textContent = "Gold trading temporarily paused";
+    $("priceSource").textContent = "MARKET CLOSED";
+    $("signal").textContent = "no clear set-up identified - wait.";
+    $("signalMeta").textContent = message;
+    $("dxyValue").textContent = "—";
+    $("dxyChange").textContent = "—";
+    $("dxyBias").textContent = message;
+    $("dxyContext").textContent = message;
+    $("dxyUpdated").textContent = "—";
+    $("analysisUpdated").textContent = message;
+    $("chartMeta").textContent = message;
+    $("chartError").replaceChildren();
+    $("analysisError").replaceChildren();
+    $("smcUpdated").textContent = message;
+    $("smcError").replaceChildren();
+    $("performanceStats").replaceChildren();
+    $("performanceWarnings").textContent = message;
+    $("lastRefresh").textContent = message;
+  }
+  async function getMarketSnapshot() {
+    if (window.GoldBotMarketClock?.isClosed()) {
+      setMarketClosed();
+      return null;
     }
-    function level(value) {
-      if (value == null || value === "") return "—";
-      let raw = value;
-      if (typeof raw === "object") raw = raw.price ?? raw.value ?? raw.level ?? raw.close;
-      const n = Number(raw);
-      return Number.isFinite(n) ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 }) : String(raw);
+    const snapshot = await window.GoldBotSnapshot.get();
+    if (window.GoldBotMarketClock?.isClosed()) {
+      setMarketClosed();
+      return null;
     }
-    function toneClass(tone) { return tone === "up" ? "up" : tone === "down" ? "down" : tone === "gold" ? "gold" : ""; }
-    function biasTone(value) {
-      const s = String(value || "").toUpperCase();
-      if (s.includes("BULL")) return "up";
-      if (s.includes("BEAR")) return "down";
-      return "gold";
+    return parseSnapshot(snapshot);
+  }
+  function renderPrice(data) {
+    if (window.GoldBotMarketClock?.isClosed()) {
+      setMarketClosed();
+      return;
     }
-    function marketSession(now = new Date()) {
-      return window.GoldBotMarketClock?.isClosed(now) ? "MARKET CLOSED" : "MARKET OPEN";
+    $("price").textContent = data.price;
+    $("priceStatus").textContent = data.direction;
+    $("priceUpdated").textContent = data.timestamp ? fmtDate(data.timestamp) : fmtClock();
+    $("priceSource").textContent = data.source;
+    $("bid").textContent = data.bid;
+    $("ask").textContent = data.ask;
+    $("spread").textContent = data.spread;
+    $("dayHigh").textContent = data.high;
+    $("dayLow").textContent = data.low;
+    $("dayChange").textContent = data.dayDiff;
+    lastPrice = data.rawPrice;
+  }
+  function renderSignal(data) {
+    const record = assertOk(data, "Signal engine returned an error.");
+    const signal = normaliseSignal(first(record, ["signal", "direction", "action", "recommendation"]));
+    const confidence = first(record, ["confidence", "score", "confidenceScore"]);
+    const entry = first(record, ["entry", "entryPrice", "entry_price"]);
+    const stop = first(record, ["stopLoss", "stop_loss", "sl"]);
+    const target = first(record, ["takeProfit", "take_profit", "tp"]);
+    const reason = text(first(record, ["message", "summary", "statusText", "reason"]));
+    $("signal").textContent = signal === "NO TRADE" || signal === "WAIT"
+      ? "no clear set-up identified - wait."
+      : signal;
+    $("signalStatus").textContent = signal;
+    $("signalConfidence").textContent = confidence == null ? "—" : String(confidence) + "%";
+    $("signalEntry").textContent = signal === "NO TRADE" || signal === "WAIT" ? "—" : level(entry);
+    $("signalStop").textContent = signal === "NO TRADE" || signal === "WAIT" ? "—" : level(stop);
+    $("signalTarget").textContent = signal === "NO TRADE" || signal === "WAIT" ? "—" : level(target);
+    $("signalMeta").textContent = reason || "Signal evaluation complete.";
+    $("signalUpdated").textContent = record.timestamp ? fmtDate(record.timestamp) : fmtClock();
+    return { signal, record };
+  }
+  function renderAnalysis(data) {
+    const record = assertOk(data, "Market analysis returned an error.");
+    const summary = text(first(record, ["summary", "marketSummary", "message"]));
+    $("analysisSummary").textContent = summary || "Analysis updated.";
+    $("analysisUpdated").textContent = record.timestamp ? fmtDate(record.timestamp) : fmtClock();
+    const frames = Array.isArray(record.timeframes) ? record.timeframes : [];
+    const host = $("timeframes");
+    host.replaceChildren();
+    for (const frame of frames) {
+      const row = el("div", "frame");
+      const heading = el("strong", "", text(frame.timeframe || frame.interval || "—"));
+      const bias = el("span", "pill " + biasTone(frame.bias), clean(frame.bias));
+      const detail = el("span", "note", text(frame.summary || frame.reason || ""));
+      row.append(heading, bias, detail);
+      host.append(row);
     }
-    function normaliseSignal(value) {
-      const s = String(value || "").toUpperCase().replace(/[_-]+/g, " ").trim();
-      if (s === "BUY" || s.includes("BUY ")) return "BUY";
-      if (s === "SELL" || s.includes("SELL ")) return "SELL";
-      if (s === "WAIT" || s.includes("WAIT")) return "WAIT";
-      if (s.includes("NO TRADE") || s.includes("NO SIGNAL")) return "NO TRADE";
-      return s || "NO TRADE";
-    }
-    function messageFrom(record) {
-      if (!record) return "";
-      const error = record.error ?? record.message;
-      return typeof error === "string" ? error : "";
-    }
-    async function readJson(response) {
-      const raw = await response.text();
-      let data = {};
-      try { data = raw ? JSON.parse(raw) : {}; }
-      catch { throw new Error("HTTP " + response.status + ": response was not JSON."); }
-      if (!response.ok) {
-        const record = rec(data);
-        const details = record && record.details;
-        const extra = Array.isArray(details) ? " " + details.join(" | ") : details ? " " + JSON.stringify(details) : "";
-        throw new Error("HTTP " + response.status + ": " + (messageFrom(record) || "Request failed") + extra);
+  }
+  function renderDxy(data) {
+    const record = assertOk(data, "DXY indicator returned an error.");
+    const value = first(record, ["value", "price", "dxy"]);
+    const change = first(record, ["changePercent", "change_percent", "change"]);
+    const bias = text(first(record, ["bias", "direction", "trend"]));
+    const context = text(first(record, ["goldContext", "gold_context", "context"]));
+    $("dxyValue").textContent = fmtNumber(value, 3);
+    $("dxyChange").textContent = change == null ? "—" : fmtNumber(change, 3) + "%";
+    $("dxyBias").textContent = bias || "Awaiting data";
+    $("dxyContext").textContent = context || "Unconfirmed";
+    $("dxyStatus").textContent = clean(record.status || "CONNECTED");
+    $("dxyUpdated").textContent = record.timestamp ? fmtDate(record.timestamp) : fmtClock();
+  }
+  function renderSmc(data) {
+    const record = assertOk(data, "Structure analysis returned an error.");
+    const host = $("smcGroups");
+    host.replaceChildren();
+    const groups = [
+      ["Market structure", first(record, ["marketStructure", "structure"])],
+      ["Liquidity", first(record, ["liquidity", "liquidityPools"])],
+      ["Order blocks", first(record, ["orderBlocks", "order_blocks"])],
+      ["Fair value gaps", first(record, ["fairValueGaps", "fvgs", "fvg"])],
+      ["Break of structure", first(record, ["breakOfStructure", "bos"])],
+      ["Change of character", first(record, ["changeOfCharacter", "choch"])]
+    ];
+    for (const [label, value] of groups) {
+      const section = el("div", "inset");
+      section.append(el("div", "k", label.toUpperCase()));
+      if (Array.isArray(value)) {
+        section.append(el("div", "v", value.length ? value.map(item => typeof item === "object" ? JSON.stringify(item) : String(item)).join(" · ") : "None identified"));
+      } else if (value && typeof value === "object") {
+        section.append(el("div", "v", JSON.stringify(value)));
+      } else {
+        section.append(el("div", "v", clean(value)));
       }
-      return data;
+      host.append(section);
     }
-    async function callFunction(name) {
-      const response = await fetch(SUPABASE_URL + "/functions/v1/" + name, {
-        method: "GET",
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-        cache: "no-store"
-      });
-      return readJson(response);
+    $("smcNote").textContent = text(record.summary || record.message);
+    $("smcUpdated").textContent = record.timestamp ? fmtDate(record.timestamp) : fmtClock();
+  }
+  function renderCalendar(data) {
+    const record = rec(data);
+    const events = Array.isArray(data) ? data : Array.isArray(record?.events) ? record.events : [];
+    const host = $("calendarEvents");
+    host.replaceChildren();
+    if (!events.length) {
+      $("calendarStatus").textContent = "No upcoming high-impact events returned.";
+      return;
     }
-    function assertOk(data, fallback) {
-      const record = rec(data);
-      if (!record || record.success === false) throw new Error(messageFrom(record) || fallback);
-      return record;
+    $("calendarStatus").textContent = events.length + " upcoming events";
+    for (const event of events) {
+      const item = el("div", "event");
+      item.append(
+        el("strong", "", text(event.title || event.event || event.name || "Economic event")),
+        el("span", "note", fmtSASTDate(event.date || event.datetime || event.time)),
+        el("span", "pill", clean(event.impact || event.importance || "HIGH"))
+      );
+      host.append(item);
     }
-    function stats(items) {
-      const grid = el("div", "stats");
-      for (const item of items) {
-        const cell = el("div");
-        cell.append(el("div", "k", item.label), el("div", "v " + toneClass(item.tone), item.value));
-        grid.append(cell);
+  }
+  function renderNews(data) {
+    const record = rec(data);
+    const items = Array.isArray(data) ? data : Array.isArray(record?.articles) ? record.articles : Array.isArray(record?.news) ? record.news : [];
+    const host = $("newsItems");
+    host.replaceChildren();
+    if (!items.length) {
+      $("newsStatus").textContent = "No market headlines available.";
+      return;
+    }
+    $("newsStatus").textContent = items.length + " market headlines";
+    for (const article of items) {
+      const item = el("div", "news-item");
+      const title = text(article.title || article.headline || "Market update");
+      const summary = text(article.summary || article.description || "");
+      const link = el("a", "news-link", title);
+      if (article.url) {
+        link.href = article.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
       }
-      return grid;
+      item.append(link, el("p", "note", summary), el("span", "note", fmtSASTDate(article.publishedAt || article.published_at || article.date)));
+      host.append(item);
     }
-    function parsePrice(data) {
-      const record = assertOk(data, "Price provider returned an error.");
-      const price = first(record, ["price", "mid", "midpoint"]);
-      if (!Number.isFinite(Number(price))) throw new Error("Price response did not contain a valid price.");
-      const diff = Number(record.dayDiffPercent);
-      const direction = text(record.direction);
-      const state = text(record.marketState).toLowerCase();
-      const age = Number(record.quoteAgeSeconds);
-      return {
-        price: fmtMoney(price),
-        bid: fmtMoney(record.bid),
-        ask: fmtMoney(record.ask),
-        spread: fmtNumber(record.spread, 3),
-        high: fmtMoney(record.high),
-        low: fmtMoney(record.low),
-        direction: direction || "—",
-        dayDiff: Number.isFinite(diff) ? (diff > 0 ? "+" : "") + diff.toFixed(2) + "%" : "—",
-        dayTone: !Number.isFinite(diff) || diff === 0 ? "gold" : diff > 0 ? "up" : "down",
+  }
+            dayTone: !Number.isFinite(diff) || diff === 0 ? "gold" : diff > 0 ? "up" : "down",
         tickTone: direction === "UP" ? "up" : direction === "DOWN" ? "down" : "gold",
         marketLabel: state === "closed" ? "MARKET CLOSED" : record.stale === true ? "STALE DATA" : state === "open" ? "MARKET OPEN" : "QUOTE",
         source: text(record.provider) || text(record.source) || "BiQuote",
@@ -1698,207 +1705,300 @@ function frameCard(title, tf) {
         !Number.isFinite(openTimeMs) ||
         !Number.isFinite(close) ||
         openTimeMs > now + 60_000
-      ) {
-        return null;
-      }
-
-      // Do not plot the still-forming candle.
-      if (row.isOpen === true || row.is_closed === false) {
-        return null;
-      }
-
-      const closeTimeMs = openTimeMs + intervalMs;
-
-      // A candle is only completed once its scheduled close has passed.
-      if (closeTimeMs > now) return null;
-
-      return {
-        openTimeMs,
-        closeTimeMs,
-        close,
-        label: new Intl.DateTimeFormat("en-ZA", {
-          timeZone: "Africa/Johannesburg",
-          day: "2-digit",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23"
-        }).format(new Date(openTimeMs))
-      };
-    })
-    .filter(Boolean)
-    // BiQuote returns newest-first; the chart needs oldest-first.
-    .sort((a, b) => a.openTimeMs - b.openTimeMs);
-
-  if (!candles.length) {
-    throw new Error("No completed hourly candles were available.");
-  }
-
-  const latest = candles[candles.length - 1];
-  const ageMinutes = Math.max(0, (now - latest.closeTimeMs) / 60_000);
-
-  $("chartMeta").textContent =
-    "Last completed candle opened " +
-    fmtDate(new Date(latest.openTimeMs).toISOString()) +
-    " · Closed " +
-    fmtDate(new Date(latest.closeTimeMs).toISOString()) +
-    " · Age since close: " +
-    Math.floor(ageMinutes) +
-    " min · BiQuote";
-
-  if (ageMinutes > 90) {
-    $("chartMeta").textContent += " · WARNING: hourly candles are stale";
-  }
-
-  return candles.slice(-48).map((candle) => ({
-    label: candle.label,
-    close: candle.close
-  }));
-    }   
-      
-    function parseDxy(data) {
-      const record = assertOk(data, "DXY request failed.");
-      const change = Number(record.day_change_percent);
-      const stale = record.stale === true;
-      return {
-        value: fmtNumber(record.value, 3),
-        change: Number.isFinite(change) ? (change > 0 ? "+" : "") + change.toFixed(3) + "%" : "—",
-        changeTone: !Number.isFinite(change) || change === 0 ? "gold" : change > 0 ? "up" : "down",
-        bias: text(record.provider_direction) || text(record.confirmation) || "Unavailable",
-        context: !Number.isFinite(change) ? "Unconfirmed" : change < 0 ? "Potential gold support" : change > 0 ? "Potential gold pressure" : "Neutral",
-        status: stale ? "STALE · " + (text(record.market_state) || "UNKNOWN") : "CONNECTED",
-        updated: record.timestamp ? fmtDate(record.timestamp) : "—"
-      };
-    }
-    function parseSmc(data) {
-      const record = assertOk(data, "SMC endpoint returned an unsuccessful response.");
-      const analysis = rec(record.analysis) || {};
-      const nested = rec(analysis.smc) || {};
-      const structure = rec(record.marketStructure) || rec(record.structure) || rec(nested.structure) || {};
-      const liquidity = rec(record.liquidity) || {};
-      const confirmation = rec(record.signalConfirmation) || rec(record.signal_confirmation) || {};
-      const range = rec(record.dealingRange) || {};
-      const eventsRaw = Array.isArray(record.structureEvents?.recent)
-        ? record.structureEvents.recent
-        : Array.isArray(structure.events) ? structure.events : [];
-      const events = eventsRaw.map(rec).filter(Boolean);
-      const event = rec(record.structureEvents?.latest) || (events.length ? events[events.length - 1] : null);
-      const sweeps = Array.isArray(liquidity.sweeps) ? liquidity.sweeps : [];
-      const sweep = sweeps.length ? rec(sweeps[sweeps.length - 1]) : rec(liquidity.latestSweep);
-      const fvgs = Array.isArray(record.fairValueGaps) ? record.fairValueGaps : [];
-      const gap = [...fvgs].reverse().map(rec).find(x => x && x.mitigated !== true) || (fvgs.length ? rec(fvgs[fvgs.length - 1]) : null);
-      const blocks = Array.isArray(record.orderBlocks) ? record.orderBlocks : [];
-      const block = [...blocks].reverse().map(rec).find(x => x && x.mitigated !== true) || (blocks.length ? rec(blocks[blocks.length - 1]) : null);
-      const high = rec(structure.lastSwingHigh);
-      const low = rec(structure.lastSwingLow);
-      const bias = text(structure.bias) || "—";
-      const candleTime = structure.latest_completed_candle_time || record.latestCompletedCandle?.time || record.latest_completed_candle?.time;
-      const candleClose = structure.latest_completed_close ?? record.latestCompletedCandle?.close;
-      const completedCount = record.diagnostics?.completed_15m_candles ?? structure.confirmed_swing_count;
-      const age = record.diagnostics?.latest_candle_age_minutes;
-      const fvgLow = gap ? Math.min(Number(gap.from ?? gap.lower ?? gap.low), Number(gap.to ?? gap.upper ?? gap.high)) : null;
-      const fvgHigh = gap ? Math.max(Number(gap.from ?? gap.lower ?? gap.low), Number(gap.to ?? gap.upper ?? gap.high)) : null;
-      const blockLow = block ? Number(block.low) : null;
-      const blockHigh = block ? Number(block.high) : null;
-      const finite = n => Number.isFinite(Number(n));
-      return {
-        updated: record.calculated_at ? "Updated " + fmtDate(record.calculated_at) : record.generatedAt ? "Updated " + fmtDate(record.generatedAt) : "Response received",
-        note: text(confirmation.note) || "Independent completed 15-minute SMC. 1-minute and 5-minute breakout confirmation is handled separately by the signal engine.",
-        groups: [
-          { title: "Structure overview", stats: [
-            { label: "Structure bias", value: clean(bias), tone: biasTone(bias) },
-            { label: "Confirmed swings", value: structure.confirmed_swing_count == null ? "—" : String(structure.confirmed_swing_count) },
-            { label: "Last swing high", value: level(high && high.price) },
-            { label: "Last swing low", value: level(low && low.price) },
-            { label: "Dealing range", value: finite(range.low) && finite(range.high) ? level(range.low) + " – " + level(range.high) : "—" },
-            { label: "Premium / discount", value: clean(range.zone || "—") }
-          ]},
-          { title: "Latest structure event", stats: [
-            { label: "Event type", value: event ? clean(event.type) : "No confirmed BOS / CHoCH" },
-            { label: "Broken level", value: level(event && (event.level ?? event.brokenLevel)) },
-            { label: "Event close", value: level(event && event.close) },
-            { label: "Event time", value: event && event.time ? fmtDate(event.time) : "—" }
-          ]},
-          { title: "Liquidity", stats: [
-            { label: "Latest sweep", value: sweep ? clean(sweep.type) : "None detected" },
-            { label: "Liquidity level", value: level(sweep && sweep.level) },
-            { label: "Wick extreme", value: level(sweep && (sweep.wick ?? sweep.extreme)) },
-            { label: "Sweep time", value: sweep && sweep.time ? fmtDate(sweep.time) : "—" },
-            { label: "Equal-high pools", value: String((liquidity.equal_high_pools || []).length) },
-            { label: "Equal-low pools", value: String((liquidity.equal_low_pools || []).length) }
-          ]},
-          { title: "Fair value gap", stats: [
-            { label: "FVG type", value: gap ? clean(gap.type) : "None detected" },
-            { label: "Zone low", value: fvgLow != null && Number.isFinite(fvgLow) ? level(fvgLow) : "—" },
-            { label: "Zone high", value: fvgHigh != null && Number.isFinite(fvgHigh) ? level(fvgHigh) : "—" },
-            { label: "Midpoint", value: level(gap && gap.midpoint) },
-            { label: "Status", value: gap ? (gap.mitigated ? "Mitigated" : "Unmitigated") : "—" }
-          ]},
-          { title: "Order block", stats: [
-            { label: "Block type", value: block ? clean(block.type) : "None detected" },
-            { label: "Block low", value: level(blockLow) },
-            { label: "Block high", value: level(blockHigh) },
-            { label: "Midpoint", value: block && finite(blockLow) && finite(blockHigh) ? level((blockLow + blockHigh) / 2) : "—" },
-            { label: "Status", value: block ? (block.mitigated ? "Mitigated" : "Unmitigated") : "—" }
-          ]},
-          { title: "Latest completed 15m candle", stats: [
-            { label: "Timeframe", value: text(record.timeframe) || "15m" },
-            { label: "Candle time", value: candleTime ? fmtDate(candleTime) : "—" },
-            { label: "Close", value: level(candleClose) },
-            { label: "Candle age", value: age == null ? "—" : Number(age).toFixed(1) + " min" },
-            { label: "Completed candles", value: completedCount == null ? "—" : String(completedCount) },
-            { label: "Data source", value: text(record.source || record.dataSource) || "—" }
-          ]},
-          { title: "Signal confirmation", stats: [
-            { label: "Direction", value: clean(confirmation.direction || "NEUTRAL"), tone: biasTone(text(confirmation.direction)) },
-            { label: "Status", value: clean(confirmation.status) },
-            { label: "Publishes a signal", value: confirmation.publishesTradeSignal === true ? "Yes" : "No" }
-          ]}
-        ]
-      };
-    }
-    function parseCalendar(data) {
-      const record = rec(data);
-      const rows = record && Array.isArray(record.data) ? record.data : null;
-      if (!rows) throw new Error(messageFrom(record) || "Unexpected calendar response.");
-      const now = Date.now();
-      const events = rows.map(rec).filter((event) => {
-        if (!event || event.importance !== "high" || !event.eventName || !event.scheduledAt) return false;
-        const time = Date.parse(String(event.scheduledAt));
-        return Number.isFinite(time) && time > now;
-      }).sort((a, b) => Date.parse(String(a.scheduledAt)) - Date.parse(String(b.scheduledAt))).slice(0, 10).map((event) => {
-        const date = new Date(String(event.scheduledAt));
-        const dateText = new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", weekday: "short", day: "2-digit", month: "short" }).format(date);
-        const timeText = new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
-        const figures = [];
-        if (event.periodLabel) figures.push("Period " + event.periodLabel);
-        if (event.previous != null) figures.push("Previous " + event.previous);
-        if (event.forecast != null) figures.push("Forecast " + event.forecast);
-        if (event.actual != null) figures.push("Actual " + event.actual);
-        return { name: String(event.eventName), when: dateText + " · " + timeText + " SAST", detail: figures.length ? figures.join(" · ") : "Release figures not available yet." };
+                const outcome = text(trade.outcome || trade.result || trade.status || "OPEN");
+        return {
+          id: text(trade.id || trade.trade_id) || "—",
+          direction: direction.toUpperCase(),
+          entry: level(trade.entry_price ?? trade.entry),
+          exit: level(trade.exit_price ?? trade.exit),
+          pnl: fmtNumber(trade.pnl ?? trade.profit, 2),
+          outcome: clean(outcome),
+          opened: trade.opened_at ? fmtDate(trade.opened_at) : "—",
+          closed: trade.closed_at ? fmtDate(trade.closed_at) : "—"
+        };
       });
-      return { status: events.length ? events.length + " upcoming events · times in SAST" : "No upcoming high-impact events found.", events };
+      return { count: Number(record.count ?? trades.length), trades };
     }
-    function parseNews(data) {
-      const record = assertOk(data, "News service unavailable.");
-      const items = [];
-      for (const row of Array.isArray(record.items) ? record.items : []) {
-        const item = rec(row);
-        if (!item || typeof item.title !== "string" || typeof item.url !== "string" || !/^https?:\/\//i.test(item.url)) continue;
-        items.push({
-          title: item.title,
-          url: item.url,
-          meta: (text(item.source) || "News") + " · " + (item.publishedAt && !Number.isNaN(Date.parse(String(item.publishedAt))) ? fmtDate(item.publishedAt) : "Date unavailable") + " · Impact " + (text(item.impact) || "unrated")
-        });
+    function parsePerformance(data) {
+      const record = assertOk(data, "Performance tracker failed.");
+      const stats = rec(record.stats) || record;
+      const total = Number(stats.total_trades ?? stats.totalTrades ?? 0);
+      const wins = Number(stats.wins ?? stats.winning_trades ?? 0);
+      const losses = Number(stats.losses ?? stats.losing_trades ?? 0);
+      const winRate = Number(stats.win_rate ?? stats.winRate ?? (total ? wins / total * 100 : 0));
+      const pnl = Number(stats.total_pnl ?? stats.totalPnl ?? stats.net_profit ?? 0);
+      return {
+        total: Number.isFinite(total) ? total : 0,
+        wins: Number.isFinite(wins) ? wins : 0,
+        losses: Number.isFinite(losses) ? losses : 0,
+        winRate: Number.isFinite(winRate) ? winRate : 0,
+        pnl: Number.isFinite(pnl) ? pnl : 0,
+        updated: record.updated_at ? fmtDate(record.updated_at) : fmtClock()
+      };
+    }
+    function parseSpike(data) {
+      const record = assertOk(data, "Spike predictor failed.");
+      const nested = rec(record.prediction) || rec(record.result) || record;
+      const risk = Number(nested.riskScore ?? nested.risk_score ?? nested.score);
+      return {
+        risk: Number.isFinite(risk) ? Math.max(0, Math.min(100, risk)) : 0,
+        level: text(nested.level || nested.riskLevel || nested.risk_level) || "NORMAL",
+        event: text(nested.event || nested.eventName || nested.reason) || "No immediate event warning.",
+        direction: text(nested.direction) || "NONE",
+        warning: nested.warning === true || nested.tradingNotAdvised === true,
+        updated: nested.timestamp ? fmtDate(nested.timestamp) : fmtClock()
+      };
+    }
+    function renderQuote(quote) {
+      const value = $("marketPrice");
+      value.textContent = quote.price;
+      value.className = "price-value " + quote.dayTone;
+      $("marketDirection").textContent = quote.direction;
+      $("marketDirection").className = "pill " + quote.tickTone;
+      $("marketChange").textContent = quote.change;
+      $("marketChange").className = "change " + quote.dayTone;
+      $("marketHigh").textContent = quote.high;
+      $("marketLow").textContent = quote.low;
+      $("marketBid").textContent = quote.bid;
+      $("marketAsk").textContent = quote.ask;
+      $("marketSpread").textContent = quote.spread;
+      $("marketLabel").textContent = quote.marketLabel;
+      $("marketSource").textContent = quote.source;
+      $("marketNote").textContent = quote.note;
+    }
+    function renderSignalCard(signal) {
+      $("signalDirection").textContent = signal.label;
+      $("signalDirection").className = "signal-direction " + signal.tone;
+      $("signalSubtitle").textContent = signal.subtitle;
+      $("signalReason").textContent = signal.reason;
+      $("signalSetup").textContent = signal.setup;
+      $("engineStatus").textContent = signal.engineStatus;
+      $("signalSource").textContent = signal.source;
+      const host = $("freshnessChecks");
+      host.replaceChildren();
+      for (const item of signal.freshness) {
+        const row = el("div", "freshness-row");
+        row.append(el("span", "", item.name), el("span", item.ok ? "fresh" : "stale", item.status + " · " + item.age));
+        host.append(row);
       }
-      return { status: items.length ? items.length + " headlines · updated " + fmtDate(record.updatedAt || new Date().toISOString()) : "No relevant headlines found.", items };
     }
-    function parseJournal(data) {
-      const record = Array.isArray(data) ? { records: data, success: true, count: data.length } : assertOk(data, "Trade journal failed.");
-      const trades = (Array.isArray(record.records) ? record.records : []).map((row) => {
-        const trade = rec(row) || {};
-        const direction = text(trade.direction) || "UNKNOWN";
-        const result = trade.result_r;
+    function renderAnalysisCards(analysis) {
+      $("analysisSummary").textContent = analysis.summary;
+      $("analysisUpdated").textContent = analysis.updated || "—";
+      const host = $("analysisCards");
+      host.replaceChildren();
+      for (const frame of analysis.frames) {
+        const card = el("section", "analysis-frame");
+        card.append(el("h3", "", frame.title));
+        card.append(el("div", "pill", frame.trend));
+        if (frame.empty) {
+          card.append(el("p", "muted", frame.warning));
+        } else {
+          for (const item of frame.rows) {
+            const row = el("div", "analysis-row");
+            row.append(el("span", "", item.label), el("strong", "", item.value));
+            card.append(row);
+          }
+          if (frame.warning) card.append(el("p", "muted", frame.warning));
+        }
+        host.append(card);
+      }
+    }
+    function renderDxyCard(dxy) {
+      $("dxyValue").textContent = dxy.value;
+      $("dxyChange").textContent = dxy.change;
+      $("dxyChange").className = "change " + dxy.changeTone;
+      $("dxyBias").textContent = dxy.bias;
+      $("dxyContext").textContent = dxy.context;
+      $("dxyStatus").textContent = dxy.status;
+      $("dxyUpdated").textContent = dxy.updated;
+    }
+    function renderSmcCards(smc) {
+      $("smcUpdated").textContent = smc.updated;
+      $("smcNote").textContent = smc.note;
+      const host = $("smcGroups");
+      host.replaceChildren();
+      for (const group of smc.groups) {
+        const card = el("section", "smc-group");
+        card.append(el("h3", "", group.title));
+        for (const stat of group.stats) {
+          const row = el("div", "smc-row");
+          row.append(el("span", "", stat.label), el("strong", "smc-value " + (stat.tone || ""), stat.value));
+          card.append(row);
+        }
+        host.append(card);
+      }
+    }
+    function renderCalendarCard(calendar) {
+      $("calendarStatus").textContent = calendar.status;
+      const host = $("calendarEvents");
+      host.replaceChildren();
+      for (const event of calendar.events) {
+        const card = el("article", "event-card");
+        card.append(el("strong", "", event.name), el("span", "event-time", event.when), el("p", "muted", event.detail));
+        host.append(card);
+      }
+    }
+    function renderNewsCard(news) {
+      $("newsStatus").textContent = news.status;
+      const host = $("newsItems");
+      host.replaceChildren();
+      for (const item of news.items) {
+        const card = el("article", "news-card");
+        const link = el("a", "news-title", item.title);
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.append(link, el("p", "muted", item.meta));
+        host.append(card);
+      }
+    }
+    function renderJournal(journal) {
+      $("journalCount").textContent = String(journal.count);
+      const host = $("journalRows");
+      host.replaceChildren();
+      for (const trade of journal.trades) {
+        const row = el("tr");
+        for (const value of [trade.direction, trade.entry, trade.exit, trade.pnl, trade.outcome, trade.opened]) {
+          row.append(el("td", "", value));
+        }
+        host.append(row);
+      }
+      if (!journal.trades.length) {
+        const row = el("tr");
+        const cell = el("td", "muted", "No journal entries yet.");
+        cell.colSpan = 6;
+        row.append(cell);
+        host.append(row);
+      }
+    }
+    function renderPerformance(performance) {
+      $("statTrades").textContent = String(performance.total);
+      $("statWins").textContent = String(performance.wins);
+      $("statLosses").textContent = String(performance.losses);
+      $("statWinRate").textContent = performance.winRate.toFixed(1) + "%";
+      $("statPnl").textContent = performance.pnl.toFixed(2);
+      $("performanceUpdated").textContent = performance.updated;
+    }
+    function renderSpike(spike) {
+      $("spikeRisk").textContent = spike.risk + "/100";
+      $("spikeLevel").textContent = spike.level;
+      $("spikeEvent").textContent = spike.event;
+      $("spikeDirection").textContent = spike.direction;
+      $("spikeUpdated").textContent = spike.updated;
+      const banner = $("spikeWarning");
+      banner.hidden = !spike.warning;
+      banner.textContent = spike.warning ? "Potential Spike - Trading Is Not Advised" : "";
+      if (spike.warning) {
+        document.title = "⚠ Potential Spike · GoldBot-ZA";
+      }
+    }
+    function renderJournalError(message) {
+      $("journalRows").replaceChildren();
+      const row = el("tr");
+      const cell = el("td", "muted", message);
+      cell.colSpan = 6;
+      row.append(cell);
+      $("journalRows").append(row);
+    }
+    function renderPerformanceError(message) {
+      $("performanceWarnings").textContent = message;
+    }
+    function renderError(id, error) {
+      const host = $(id);
+      if (!host) return;
+      host.textContent = text(error && error.message) || "Unable to load this section.";
+    }
+    function marketIsClosed() {
+      return window.GoldBotMarketClock?.isClosed() === true;
+    }
+    function stopLiveRefresh() {
+      liveRefreshControllers.forEach((controller) => controller.abort());
+      liveRefreshControllers.clear();
+    }
+    function isCurrentCycle(cycle) {
+      return cycle === refreshCycle && !marketIsClosed();
+    }
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(messageFrom(data) || "Request failed (" + response.status + ").");
+      return data;
+    }
+    function edgeUrl(name) {
+      return SUPABASE_URL + "/functions/v1/" + name;
+    }
+    function edgeHeaders() {
+      return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
+    }
+    async function edgeGet(name, params = {}) {
+      const url = new URL(edgeUrl(name));
+      Object.entries(params).forEach(([key, value]) => {
+        if (value != null) url.searchParams.set(key, String(value));
+      });
+      return requestJson(url.toString(), { headers: edgeHeaders() });
+    }
+    async function edgePost(name, body = {}) {
+      return requestJson(edgeUrl(name), {
+        method: "POST",
+        headers: edgeHeaders(),
+        body: JSON.stringify(body)
+      });
+    }
+    async function loadMarketSnapshot() {
+      if (marketIsClosed()) return null;
+      const snapshot = await window.GoldBotSnapshot.get();
+      if (marketIsClosed()) return null;
+      return parseQuote(snapshot);
+    }
+    async function loadSignal() {
+      const data = await edgeGet(EDGE.signal);
+      return parseSignal(data);
+    }
+    async function loadAnalysis() {
+      const data = await edgeGet(EDGE.analysis);
+      return parseAnalysis(data);
+    }
+    async function loadDxy() {
+      const data = await edgeGet(EDGE.dxy);
+      return parseDxy(data);
+    }
+    async function loadSmc() {
+      const data = await edgeGet(EDGE.smc);
+      return parseSmc(data);
+    }
+    async function loadCandles() {
+      const data = await edgeGet(EDGE.candles, { interval: "1h", limit: 48 });
+      return parseCandles(data);
+    }
+    async function loadCalendar() {
+      const data = await edgeGet(EDGE.calendar);
+      return parseCalendar(data);
+    }
+    async function loadNews() {
+      const data = await edgeGet(EDGE.news);
+      return parseNews(data);
+    }
+    async function loadJournal() {
+      const data = await edgeGet(EDGE.journal);
+      return parseJournal(data);
+    }
+    async function loadPerformance() {
+      const data = await edgeGet(EDGE.performance);
+      return parsePerformance(data);
+    }
+    async function loadSpike() {
+      const data = await edgeGet(EDGE.spike);
+      return parseSpike(data);
+    }
+    async function loadSignalLock() {
+      const data = await edgeGet(EDGE.lock);
+      return parseLock(data);
+    }
+                const result = trade.result_r;
         return {
           title: (text(trade.market) || "XAU/USD") + " · " + direction,
           direction,
@@ -2098,7 +2198,7 @@ function frameCard(title, tf) {
         for (const group of view.groups) {
           const block = el("div", "group");
           block.append(el("p", "eyebrow", group.title), stats(group.stats));
-          holder.append(block);
+                      holder.append(block);
         }
         $("smcNote").textContent = view.note;
         $("smcUpdated").textContent = view.updated;
@@ -2166,7 +2266,12 @@ function frameCard(title, tf) {
       $("winRate").textContent = findStat(view, "Win rate");
       $("completedTrades").textContent = findStat(view, "Completed");
       $("cancelledTrades").textContent = "Cancelled: " + findStat(view, "Cancelled");
-      $("performanceMode").textContent = view ? view.mode : error ? "Unable to load performance statistics." : "Loading performance data…";
+      const performanceStatus = $("performanceMode");
+      const marketClosed = session === "MARKET CLOSED";
+      performanceStatus.textContent = marketClosed
+        ? "MARKET CLOSED · Gold price updates paused · Historical performance and trade journal remain available"
+        : view ? view.mode : error ? "Unable to load performance statistics." : "Loading performance data…";
+      performanceStatus.classList.toggle("market-closed-note", marketClosed);
       const holder = $("performanceStats");
       holder.replaceChildren();
       if (view) holder.append(stats(view.stats));
@@ -2192,6 +2297,49 @@ function frameCard(title, tf) {
       }
     }
 
+    // Non-market information has its own lifecycle. These feeds continue during
+    // weekends and market holidays, independently of BiQuote/live trading data.
+    const independentBusy = { calendar: false, news: false, journal: false, performance: false };
+    function stampStatus(id, message) {
+      const node = $(id);
+      if (node && message) node.textContent = message + " · Updated " + fmtClock() + " SAST";
+    }
+    async function refreshIndependent(name) {
+      if (independentBusy[name]) return;
+      independentBusy[name] = true;
+      const buttonId = name === "calendar" ? "calendarRefresh" : name === "news" ? "newsRefresh" : null;
+      if (buttonId) $(buttonId).disabled = true;
+      try {
+        if (name === "calendar") {
+          const r = await settle(() => fetch("https://xoomar.com/api/markets/calendar?importance=high", { cache: "no-store" }).then(readJson).then(parseCalendar));
+          paintCalendar(r.data, r.error);
+          if (r.data) stampStatus("calendarStatus", r.data.status);
+        } else if (name === "news") {
+          const r = await settle(() => callFunction(ENDPOINTS.news).then(parseNews));
+          paintNews(r.data, r.error);
+          if (r.data) stampStatus("newsStatus", r.data.status);
+        } else if (name === "journal") {
+          const r = await settle(() => callFunction(ENDPOINTS.journal).then(parseJournal));
+          paintJournal(r.data, r.error);
+          if (r.data) stampStatus("journalCount", r.data.count);
+        } else if (name === "performance") {
+          const r = await settle(() => callFunction(ENDPOINTS.performance).then(parsePerformance));
+          paintPerformance(r.data, r.error);
+          if (r.data) stampStatus("performanceMode", r.data.mode);
+        }
+      } finally {
+        independentBusy[name] = false;
+        if (buttonId) $(buttonId).disabled = false;
+      }
+    }
+    function refreshIndependentFeeds() {
+      // Separate requests and error handling: one unavailable service cannot block another.
+      refreshIndependent("calendar");
+      refreshIndependent("news");
+      refreshIndependent("journal");
+      refreshIndependent("performance");
+    }
+
     async function refresh() {
       session = marketSession();
       if (session === "MARKET CLOSED") {
@@ -2212,8 +2360,6 @@ function frameCard(title, tf) {
       if (busy) return;
       busy = true;
       $("refreshButton").disabled = true;
-      $("calendarRefresh").disabled = true;
-      $("newsRefresh").disabled = true;
       $("status").textContent = "Updating";
       $("status").className = "status";
       try {
@@ -2240,23 +2386,19 @@ function frameCard(title, tf) {
         const hourlyBars = snapshot?.timeframes?.["1h"]?.bars;
         const candlePayload = Array.isArray(hourlyBars) ? { success: true, bars: hourlyBars } : null;
 
-        const [priceR, signalR, lockR, analysisR, candleR, dxyR, calendarR, newsR, journalR, perfR] = await Promise.all([
+        const [priceR, signalR, lockR, analysisR, candleR, dxyR] = await Promise.all([
           settle(() => pricePayload ? parsePrice(pricePayload) : Promise.reject(new Error(snapshotR.error || "Shared snapshot unavailable"))),
           settle(() => callFunction(ENDPOINTS.signal).then(parseSignal)),
           settle(() => callFunction(ENDPOINTS.lock).then(parseLock)),
           settle(() => callFunction(ENDPOINTS.analysis).then(parseAnalysis)),
           settle(() => candlePayload ? parseCandles(candlePayload) : Promise.reject(new Error(snapshotR.error || "Hourly candles unavailable in shared snapshot"))),
-          settle(() => callFunction(ENDPOINTS.dxy).then(parseDxy)),
-          settle(() => fetch("https://xoomar.com/api/markets/calendar?importance=high", { cache: "no-store" }).then(readJson).then(parseCalendar)),
-          settle(() => callFunction(ENDPOINTS.news).then(parseNews)),
-          settle(() => callFunction(ENDPOINTS.journal).then(parseJournal)),
-          settle(() => callFunction(ENDPOINTS.performance).then(parsePerformance))
+          settle(() => callFunction(ENDPOINTS.dxy).then(parseDxy))
         ]);
         if (marketSession() === "MARKET CLOSED") {
           session = "MARKET CLOSED";
           paintPrice(null, ""); paintSignal(null, null, ""); paintAnalysis(null, "");
           drawChart(null, ""); paintDxy(null, ""); paintSmc(null, "");
-          $("status").textContent = "APP CLOSED · MARKET CLOSED";
+                      $("status").textContent = "APP CLOSED · MARKET CLOSED";
           $("status").className = "status closed";
           $("lastRefresh").textContent = "Gold market closed · indicators paused · " + fmtClock() + " SAST";
           return;
@@ -2267,10 +2409,6 @@ function frameCard(title, tf) {
         paintAnalysis(analysisR.data, analysisR.error);
         drawChart(candleR.data, candleR.error);
         paintDxy(dxyR.data, dxyR.error);
-        paintCalendar(calendarR.data, calendarR.error);
-        paintNews(newsR.data, newsR.error);
-        paintJournal(journalR.data, journalR.error);
-        paintPerformance(perfR.data, perfR.error);
         const marketClosed = session === "MARKET CLOSED";
         const ok = Boolean(priceR.data || lastPrice) && Boolean(signalR.data);
         $("status").textContent = marketClosed ? "APP CLOSED · MARKET CLOSED" : ok ? "Connected" : "Check feeds";
@@ -2279,8 +2417,6 @@ function frameCard(title, tf) {
       } finally {
         busy = false;
         $("refreshButton").disabled = false;
-        $("calendarRefresh").disabled = false;
-        $("newsRefresh").disabled = false;
       }
     }
     function vapidKeyToBytes(base64Key) {
@@ -2337,13 +2473,18 @@ function frameCard(title, tf) {
       }
     }
     $("refreshButton").addEventListener("click", refresh);
-    $("calendarRefresh").addEventListener("click", refresh);
-    $("newsRefresh").addEventListener("click", refresh);
+    $("calendarRefresh").addEventListener("click", () => refreshIndependent("calendar"));
+    $("newsRefresh").addEventListener("click", () => refreshIndependent("news"));
     $("alertButton").addEventListener("click", enableAlerts);
     tick();
     setInterval(tick, 30000);
     refresh();
+    refreshIndependentFeeds();
     setInterval(refresh, 60000);
+    setInterval(() => refreshIndependent("calendar"), 5 * 60 * 1000);
+    setInterval(() => refreshIndependent("news"), 5 * 60 * 1000);
+    setInterval(() => refreshIndependent("journal"), 30 * 1000);
+    setInterval(() => refreshIndependent("performance"), 60 * 1000);
     refreshSmc();
     setInterval(refreshSmc, 60000);
   </script>
