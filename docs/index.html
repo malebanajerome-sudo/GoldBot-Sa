@@ -53,6 +53,8 @@
     }
     .status.ok { border-color: color-mix(in oklab, var(--up) 35%, transparent); background: color-mix(in oklab, var(--up) 12%, transparent); color: var(--up); }
     .status.bad { border-color: color-mix(in oklab, var(--down) 35%, transparent); background: color-mix(in oklab, var(--down) 12%, transparent); color: var(--down); }
+    .status.closed { border-color: rgba(231,189,85,.42); background: rgba(231,189,85,.10); color: var(--gold); }
+    .market-closed-note { color: var(--gold); border:1px solid rgba(231,189,85,.25); background:rgba(231,189,85,.07); border-radius:10px; padding:9px 12px; }
     main { width: min(1024px, 100%); margin: 0 auto; padding: 24px 16px 128px; }
     .eyebrow { margin: 0; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
     .hero {
@@ -226,10 +228,10 @@
 .gb-radial-tools.open .gb-radial-item{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
 .gb-radial-item.selected{border-color:#e7bd55;color:#e7bd55;background:#39301b}
 .gb-radial-hud{position:absolute;left:0;top:32px;right:auto;bottom:auto;transform:translateX(-50%);display:flex;gap:3px;align-items:center;opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap}
-.gb-radial-tools.open .gb-radial-hud{opacity:1;pointer-events:auto}
+.gb-radial-tools.open .gb-radial-hud,.gb-radial-tools.has-selection .gb-radial-hud{opacity:1;pointer-events:auto}
 .gb-radial-hud span{color:#e7bd55;font-weight:800;font-size:8px;letter-spacing:.7px;background:#171a21;padding:5px;border-radius:5px}
 .gb-radial-hud button{background:#222630;color:#eee;border:1px solid #454b57;border-radius:50%;width:23px;height:23px;font-size:13px;padding:0}
-.gb-drawing-layer{position:absolute;inset:0;width:100%;height:100%;z-index:5;overflow:visible;touch-action:none;pointer-events:none}
+.gb-drawing-layer{position:absolute;inset:0;width:100%;height:100%;z-index:5;overflow:visible;touch-action:none;pointer-events:none}.gb-drawing-layer .gb-hit{stroke:transparent;stroke-width:18;fill:none;pointer-events:stroke;cursor:move}.gb-drawing-layer .gb-handle{fill:#111722;stroke:#e7bd55;stroke-width:2;pointer-events:all;cursor:grab}.gb-drawing-layer .gb-selected{filter:drop-shadow(0 0 3px #e7bd55)}
 </style>
 
 
@@ -268,6 +270,17 @@ window.GoldBotSnapshot = window.GoldBotSnapshot || (() => {
   }
   return { get };
 })();
+// Shared market-session state: Saturday/Sunday and the Friday close are normal closures, not feed failures.
+window.GoldBotMarketClock = window.GoldBotMarketClock || {
+  isClosed(now = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone:"Africa/Johannesburg", weekday:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).formatToParts(now);
+    const v = {}; for (const part of parts) v[part.type] = part.value;
+    const minutes = Number(v.hour) * 60 + Number(v.minute);
+    return v.weekday === "Sat" || v.weekday === "Sun" || (v.weekday === "Fri" && minutes >= 23 * 60) || minutes >= 23 * 60;
+  },
+  label: "MARKET CLOSED",
+  message: "Gold trading is closed. Live quotes and market indicators are paused until the market reopens."
+};
 (() => {
   "use strict";
 
@@ -400,7 +413,7 @@ function initialize1mChart() {
     chartElement.style.position = "relative";
     const menu = document.createElement("div");
     menu.className = "gb-radial-tools";
-    menu.innerHTML = `<button class="gb-radial-main" type="button" aria-label="Open chart tools">＋<small>TOOLS</small></button><div class="gb-radial-items"></div><div class="gb-radial-hud"><span class="gb-radial-category">DRAW</span><button data-nav="prev">‹</button><button data-nav="next">›</button><button data-action="undo">↶</button><button data-action="clear">×</button></div>`;
+    menu.innerHTML = `<button class="gb-radial-main" type="button" aria-label="Open chart tools">＋<small>TOOLS</small></button><div class="gb-radial-items"></div><div class="gb-radial-hud"><span class="gb-radial-category">DRAW</span><button data-nav="prev">‹</button><button data-nav="next">›</button><button data-action="edit" title="Edit selected object">⚙</button><button data-action="delete" title="Delete selected object">⌫</button><button data-action="undo">↶</button><button data-action="clear">×</button></div>`;
     chartElement.appendChild(menu);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "gb-drawing-layer");
@@ -418,20 +431,23 @@ function initialize1mChart() {
     ];
     let drawings=[];
     try { drawings=JSON.parse(localStorage.getItem(storageKey)||"[]"); if(!Array.isArray(drawings)) drawings=[]; } catch(_){drawings=[];}
-    let activeTool="select", draft=null, dragging=false, pageIndex=0, hidden=false, magnet=false;
+    let activeTool="select", draft=null, dragging=false, pageIndex=0, hidden=false, magnet=false, selectedIndex=-1, editDrag=null;
     const itemHost=menu.querySelector(".gb-radial-items"), main=menu.querySelector(".gb-radial-main"), hud=menu.querySelector(".gb-radial-hud");
     const ns="http://www.w3.org/2000/svg";
     function save(){try{localStorage.setItem(storageKey,JSON.stringify(drawings));}catch(_){}}
-    function setTool(tool,label){activeTool=tool;main.innerHTML=`＋<small>${label||tool.toUpperCase()}</small>`;menu.querySelectorAll(".gb-radial-item").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));svg.style.pointerEvents=tool==="select"||tool==="crosshair"||tool==="magnet"||tool==="hide"||tool==="show"?"none":"auto";svg.style.cursor=svg.style.pointerEvents==="none"?"default":"crosshair";menu.classList.remove("open");}
-    function renderMenu(){const page=pages[pageIndex];menu.querySelector(".gb-radial-category").textContent=page.name;itemHost.innerHTML="";const tools=page.tools;tools.forEach(([tool,label],i)=>{const angle=(-90+i*360/tools.length)*Math.PI/180;const radius=tools.length>6?104:88;const b=document.createElement("button");b.type="button";b.className="gb-radial-item";b.dataset.tool=tool;b.title=label;b.innerHTML=`<span>${label}</span>`;b.style.left=`calc(50% + ${Math.cos(angle)*radius}px)`;b.style.top=`calc(50% + ${Math.sin(angle)*radius}px)`;b.addEventListener("click",()=>{if(tool==="undo"){drawings.pop();save();render();menu.classList.remove("open");return;}if(tool==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];save();render();}menu.classList.remove("open");return;}if(tool==="hide"){hidden=true;render();menu.classList.remove("open");return;}if(tool==="show"){hidden=false;render();menu.classList.remove("open");return;}if(tool==="magnet"){magnet=!magnet;setTool("select",magnet?"MAGNET ON":"CURSOR");return;}setTool(tool,label);});itemHost.appendChild(b);});}
+    function deleteSelected(){if(selectedIndex<0||!drawings[selectedIndex])return;drawings.splice(selectedIndex,1);selectedIndex=-1;save();render();}
+    function editSelected(){const d=drawings[selectedIndex];if(!d)return;const color=prompt("Object colour (CSS colour or hex):",d.color||"#e7bd55");if(color===null)return;const width=prompt("Line width (1–5):",String(d.width||1.6));if(width===null)return;const label=prompt("Object label / note (leave blank to keep current):",d.text||"");if(label===null)return;d.color=color.trim()||d.color||"#e7bd55";d.width=Math.max(1,Math.min(5,Number(width)||1.6));if(label.trim())d.text=label.trim();save();render();}
+    function eventPoint(e){const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const t=chart.timeScale().coordinateToTime(x),price=candles.coordinateToPrice(y);if(t==null||!Number.isFinite(price))return null;return{time:typeof t==="number"?t:t.timestamp,price};}
+    function setTool(tool,label){activeTool=tool;main.innerHTML=`＋<small>${label||tool.toUpperCase()}</small>`;menu.querySelectorAll(".gb-radial-item").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));svg.style.pointerEvents=tool==="select"?"none":"auto";svg.style.cursor=tool==="select"?"default":"crosshair";menu.classList.remove("open");}
+    function renderMenu(){const page=pages[pageIndex];menu.querySelector(".gb-radial-category").textContent=page.name;itemHost.innerHTML="";const tools=page.tools;tools.forEach(([tool,label],i)=>{const angle=(-90+i*360/tools.length)*Math.PI/180;const radius=tools.length>6?104:88;const b=document.createElement("button");b.type="button";b.className="gb-radial-item";b.dataset.tool=tool;b.title=label;b.innerHTML=`<span>${label}</span>`;b.style.left=`calc(50% + ${Math.cos(angle)*radius}px)`;b.style.top=`calc(50% + ${Math.sin(angle)*radius}px)`;b.addEventListener("click",()=>{if(tool==="undo"){drawings.pop();save();render();menu.classList.remove("open");return;}if(tool==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];selectedIndex=-1;save();render();}menu.classList.remove("open");return;}if(tool==="hide"){hidden=true;render();menu.classList.remove("open");return;}if(tool==="show"){hidden=false;render();menu.classList.remove("open");return;}if(tool==="magnet"){magnet=!magnet;setTool("select",magnet?"MAGNET ON":"CURSOR");return;}setTool(tool,label);});itemHost.appendChild(b);});}
     main.addEventListener("click",()=>menu.classList.toggle("open"));
-    hud.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.nav){pageIndex=(pageIndex+(b.dataset.nav==="next"?1:-1)+pages.length)%pages.length;renderMenu();}else if(b.dataset.action==="undo"){drawings.pop();save();render();}else if(b.dataset.action==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];save();render();}}});
+    hud.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.nav){pageIndex=(pageIndex+(b.dataset.nav==="next"?1:-1)+pages.length)%pages.length;renderMenu();}else if(b.dataset.action==="edit"){editSelected();}else if(b.dataset.action==="delete"){deleteSelected();}else if(b.dataset.action==="undo"){drawings.pop();selectedIndex=-1;save();render();}else if(b.dataset.action==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];selectedIndex=-1;save();render();}}});
     function pointFromEvent(e){const r=svg.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;let t=chart.timeScale().coordinateToTime(x),p=candles.coordinateToPrice(y);if(t==null||!Number.isFinite(p))return null;return{time:typeof t==="number"?t:t.timestamp,price:p};}
     function xy(p){if(!p)return null;const x=chart.timeScale().timeToCoordinate(p.time),y=candles.priceToCoordinate(p.price);return Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;}
     function esc(v){return String(v).replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
-    function ln(x1,y1,x2,y2,c="#e7bd55",dash=""){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.6" ${dash?`stroke-dasharray="${dash}"`:""}/>`;}
+    let drawWidth=1.6;function ln(x1,y1,x2,y2,c="#e7bd55",dash=""){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${drawWidth}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;}
     function txt(x,y,t,c="#e7bd55"){return `<text x="${x}" y="${y}" fill="${c}" font-size="10" font-weight="700" paint-order="stroke" stroke="#10131a" stroke-width="3">${esc(t)}</text>`;}
-    function render(){const w=chartElement.clientWidth,h=chartElement.clientHeight;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);if(hidden){svg.innerHTML="";return;}let out="";const list=draft?[...drawings,draft]:drawings;for(const d of list){const a=xy(d.a),b=xy(d.b||d.a);if(!a)continue;const z=b||a,c=d.color||"#e7bd55",x=Math.min(a.x,z.x),y=Math.min(a.y,z.y),ww=Math.abs(z.x-a.x),hh=Math.abs(z.y-a.y),midX=(a.x+z.x)/2,midY=(a.y+z.y)/2;
+    function render(){const w=chartElement.clientWidth,h=chartElement.clientHeight;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);if(hidden){svg.innerHTML="";return;}let out="";const list=draft?[...drawings,draft]:drawings;for(let i=0;i<list.length;i++){const d=list[i];const a=xy(d.a),b=xy(d.b||d.a);if(!a)continue;const z=b||a,c=d.color||"#e7bd55";drawWidth=d.width||1.6;const x=Math.min(a.x,z.x),y=Math.min(a.y,z.y),ww=Math.abs(z.x-a.x),hh=Math.abs(z.y-a.y),midX=(a.x+z.x)/2,midY=(a.y+z.y)/2;
       if(["trend","arrow","info","regression","projection","price_time"].includes(d.type))out+=ln(a.x,a.y,z.x,z.y,c)+ (d.type==="arrow"?txt(z.x,z.y,"➤"):"");
       else if(["ray","extended","h_ray"].includes(d.type)){if(d.type==="h_ray")out+=ln(a.x,a.y,w-55,a.y,c,"5 3");else{const dx=z.x-a.x,dy=z.y-a.y,k=Math.max(w/Math.max(Math.abs(dx),1),h/Math.max(Math.abs(dy),1));out+=ln(d.type==="extended"?0:a.x,d.type==="extended"?a.y-dy*(a.x/Math.max(dx,1)):a.y,a.x+dx*k,a.y+dy*k,c,"5 3");}}
       else if(d.type==="horizontal"||d.type==="price_label")out+=ln(0,a.y,w-55,a.y,c,"5 3")+txt(7,a.y-5,`${d.a.price.toFixed(2)}`,c);
@@ -445,11 +461,29 @@ function initialize1mChart() {
       else if(["measure","date_range"].includes(d.type)){const delta=d.b.price-d.a.price,dt=Math.abs(d.b.time-d.a.time);out+=ln(a.x,a.y,z.x,z.y,"#55b8ff","4 3")+txt(midX,midY-7,`${delta>=0?"+":""}${delta.toFixed(2)} · ${Math.abs(delta/d.a.price*100).toFixed(2)}% · ${dt}s`,"#55b8ff");}
       else if(["text","callout","free_text","price_label"].includes(d.type)){const t=d.text||"Note";out+=txt(a.x+4,a.y-5,t,c);}
       else if(d.type==="gannfan"){[1,2,3,.5].forEach(v=>out+=ln(a.x,a.y,z.x,a.y+(z.y-a.y)*v,c,"4 3"));}
-    }svg.innerHTML=out;}
+      // Invisible hit target: tapping an existing object selects it instead of creating another.
+      out+=`<line class="gb-hit ${selectedIndex===i?"gb-selected":""}" data-hit="${i}" x1="${a.x}" y1="${a.y}" x2="${z.x}" y2="${z.y}"/>`;
+      if(selectedIndex===i){out+=`<circle class="gb-handle" data-handle="a" data-hit="${i}" cx="${a.x}" cy="${a.y}" r="6"/>`;if(d.b)out+=`<circle class="gb-handle" data-handle="b" data-hit="${i}" cx="${z.x}" cy="${z.y}" r="6"/>`;out+=txt(a.x+8,a.y-10,"SELECTED · drag handles to edit",c);}
+    }menu.classList.toggle("has-selection",selectedIndex>=0);svg.innerHTML=out;}
     svg.style.pointerEvents="none";
-    svg.addEventListener("pointerdown",e=>{if(["select","crosshair","magnet"].includes(activeTool))return;const p=pointFromEvent(e);if(!p)return;dragging=true;draft={type:activeTool,a:p,b:p};if(activeTool==="brush")draft.points=[p];if(["channel","dischannel","pitchfork","abcd","harmonic","elliott5","elliott3","headshoulders","triangle_pattern","zigzag","polyline"].includes(activeTool))draft.points=[p];svg.setPointerCapture(e.pointerId);render();});
-    svg.addEventListener("pointermove",e=>{if(!dragging||!draft)return;const p=pointFromEvent(e);if(!p)return;if(draft.type==="brush"||draft.points)draft.points.push(p);draft.b=p;if(["channel","dischannel","pitchfork"].includes(draft.type)&&draft.points.length>2)draft.c=p;render();});
-    function finish(e){if(!dragging||!draft)return;const p=pointFromEvent(e);if(p)draft.b=p;if(["text","callout","free_text"].includes(draft.type)){const v=prompt("Enter chart annotation:");if(v&&v.trim())draft.text=v.trim();else draft=null;}if(draft){if(draft.points&&draft.points.length>2)draft.c=draft.points[Math.floor(draft.points.length/2)];drawings.push(draft);save();}draft=null;dragging=false;render();}
+    svg.addEventListener("pointerdown",e=>{
+      const hit=e.target.closest("[data-hit]");
+      if(activeTool==="select"||activeTool==="crosshair"||activeTool==="magnet"){
+        if(!hit){if(activeTool==="select"){selectedIndex=-1;render();}return;}
+        selectedIndex=Number(hit.dataset.hit);const d=drawings[selectedIndex];if(!d)return;
+        const p=pointFromEvent(e);if(!p)return;editDrag={kind:hit.dataset.handle||"body",start:p,original:JSON.parse(JSON.stringify(d))};svg.setPointerCapture(e.pointerId);render();e.preventDefault();return;
+      }
+      // Drawing tools only create an object when a drawing tool is explicitly active.
+      const p=pointFromEvent(e);if(!p)return;selectedIndex=-1;dragging=true;draft={type:activeTool,a:p,b:p};if(activeTool==="brush")draft.points=[p];if(["channel","dischannel","pitchfork","abcd","harmonic","elliott5","elliott3","headshoulders","triangle_pattern","zigzag","polyline"].includes(activeTool))draft.points=[p];svg.setPointerCapture(e.pointerId);render();
+    });
+    svg.addEventListener("pointermove",e=>{
+      if(editDrag&&selectedIndex>=0){const p=pointFromEvent(e);if(!p)return;const d=drawings[selectedIndex],o=editDrag.original;if(editDrag.kind==="a")d.a=p;else if(editDrag.kind==="b")d.b=p;else{const dt=p.time-editDrag.start.time,dp=p.price-editDrag.start.price;const move=q=>q?{time:q.time+dt,price:q.price+dp}:q;d.a=move(o.a);d.b=move(o.b);d.c=move(o.c);if(o.points)d.points=o.points.map(move);}render();return;}
+      if(!dragging||!draft)return;const p=pointFromEvent(e);if(!p)return;if(draft.type==="brush"||draft.points)draft.points.push(p);draft.b=p;if(["channel","dischannel","pitchfork"].includes(draft.type)&&draft.points.length>2)draft.c=p;render();
+    });
+    function finish(e){
+      if(editDrag){save();editDrag=null;render();return;}
+      if(!dragging||!draft)return;const p=pointFromEvent(e);if(p)draft.b=p;if(["text","callout","free_text"].includes(draft.type)){const v=prompt("Enter chart annotation:");if(v&&v.trim())draft.text=v.trim();else draft=null;}if(draft){if(draft.points&&draft.points.length>2)draft.c=draft.points[Math.floor(draft.points.length/2)];drawings.push(draft);selectedIndex=drawings.length-1;save();activeTool="select";main.innerHTML="＋<small>SELECT</small>";svg.style.pointerEvents="none";}draft=null;dragging=false;render();
+    }
     svg.addEventListener("pointerup",finish);svg.addEventListener("pointercancel",finish);
     chart.timeScale().subscribeVisibleTimeRangeChange(render);new ResizeObserver(render).observe(chartElement);renderMenu();render();return{render};
   }
@@ -496,6 +530,15 @@ function initialize1mChart() {
   async function refresh() {
     if (loading) return;
     loading = true;
+
+    if (window.GoldBotMarketClock?.isClosed()) {
+      statusElement.textContent = "MARKET CLOSED";
+      priceElement.textContent = "MARKET CLOSED";
+      timeElement.textContent = "Gold trading paused · awaiting reopening";
+      updatedElement.textContent = "Indicators paused for market closure";
+      loading = false;
+      return;
+    }
 
     try {
       statusElement.textContent = "UPDATING";
@@ -859,7 +902,7 @@ waitForChartLibrary();
     chartElement.style.position = "relative";
     const menu = document.createElement("div");
     menu.className = "gb-radial-tools";
-    menu.innerHTML = `<button class="gb-radial-main" type="button" aria-label="Open chart tools">＋<small>TOOLS</small></button><div class="gb-radial-items"></div><div class="gb-radial-hud"><span class="gb-radial-category">DRAW</span><button data-nav="prev">‹</button><button data-nav="next">›</button><button data-action="undo">↶</button><button data-action="clear">×</button></div>`;
+    menu.innerHTML = `<button class="gb-radial-main" type="button" aria-label="Open chart tools">＋<small>TOOLS</small></button><div class="gb-radial-items"></div><div class="gb-radial-hud"><span class="gb-radial-category">DRAW</span><button data-nav="prev">‹</button><button data-nav="next">›</button><button data-action="edit" title="Edit selected object">⚙</button><button data-action="delete" title="Delete selected object">⌫</button><button data-action="undo">↶</button><button data-action="clear">×</button></div>`;
     chartElement.appendChild(menu);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "gb-drawing-layer");
@@ -877,20 +920,23 @@ waitForChartLibrary();
     ];
     let drawings=[];
     try { drawings=JSON.parse(localStorage.getItem(storageKey)||"[]"); if(!Array.isArray(drawings)) drawings=[]; } catch(_){drawings=[];}
-    let activeTool="select", draft=null, dragging=false, pageIndex=0, hidden=false, magnet=false;
+    let activeTool="select", draft=null, dragging=false, pageIndex=0, hidden=false, magnet=false, selectedIndex=-1, editDrag=null;
     const itemHost=menu.querySelector(".gb-radial-items"), main=menu.querySelector(".gb-radial-main"), hud=menu.querySelector(".gb-radial-hud");
     const ns="http://www.w3.org/2000/svg";
     function save(){try{localStorage.setItem(storageKey,JSON.stringify(drawings));}catch(_){}}
-    function setTool(tool,label){activeTool=tool;main.innerHTML=`＋<small>${label||tool.toUpperCase()}</small>`;menu.querySelectorAll(".gb-radial-item").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));svg.style.pointerEvents=tool==="select"||tool==="crosshair"||tool==="magnet"||tool==="hide"||tool==="show"?"none":"auto";svg.style.cursor=svg.style.pointerEvents==="none"?"default":"crosshair";menu.classList.remove("open");}
-    function renderMenu(){const page=pages[pageIndex];menu.querySelector(".gb-radial-category").textContent=page.name;itemHost.innerHTML="";const tools=page.tools;tools.forEach(([tool,label],i)=>{const angle=(-90+i*360/tools.length)*Math.PI/180;const radius=tools.length>6?104:88;const b=document.createElement("button");b.type="button";b.className="gb-radial-item";b.dataset.tool=tool;b.title=label;b.innerHTML=`<span>${label}</span>`;b.style.left=`calc(50% + ${Math.cos(angle)*radius}px)`;b.style.top=`calc(50% + ${Math.sin(angle)*radius}px)`;b.addEventListener("click",()=>{if(tool==="undo"){drawings.pop();save();render();menu.classList.remove("open");return;}if(tool==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];save();render();}menu.classList.remove("open");return;}if(tool==="hide"){hidden=true;render();menu.classList.remove("open");return;}if(tool==="show"){hidden=false;render();menu.classList.remove("open");return;}if(tool==="magnet"){magnet=!magnet;setTool("select",magnet?"MAGNET ON":"CURSOR");return;}setTool(tool,label);});itemHost.appendChild(b);});}
+    function deleteSelected(){if(selectedIndex<0||!drawings[selectedIndex])return;drawings.splice(selectedIndex,1);selectedIndex=-1;save();render();}
+    function editSelected(){const d=drawings[selectedIndex];if(!d)return;const color=prompt("Object colour (CSS colour or hex):",d.color||"#e7bd55");if(color===null)return;const width=prompt("Line width (1–5):",String(d.width||1.6));if(width===null)return;const label=prompt("Object label / note (leave blank to keep current):",d.text||"");if(label===null)return;d.color=color.trim()||d.color||"#e7bd55";d.width=Math.max(1,Math.min(5,Number(width)||1.6));if(label.trim())d.text=label.trim();save();render();}
+    function eventPoint(e){const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const t=chart.timeScale().coordinateToTime(x),price=candles.coordinateToPrice(y);if(t==null||!Number.isFinite(price))return null;return{time:typeof t==="number"?t:t.timestamp,price};}
+    function setTool(tool,label){activeTool=tool;main.innerHTML=`＋<small>${label||tool.toUpperCase()}</small>`;menu.querySelectorAll(".gb-radial-item").forEach(b=>b.classList.toggle("selected",b.dataset.tool===tool));svg.style.pointerEvents=tool==="select"?"none":"auto";svg.style.cursor=tool==="select"?"default":"crosshair";menu.classList.remove("open");}
+    function renderMenu(){const page=pages[pageIndex];menu.querySelector(".gb-radial-category").textContent=page.name;itemHost.innerHTML="";const tools=page.tools;tools.forEach(([tool,label],i)=>{const angle=(-90+i*360/tools.length)*Math.PI/180;const radius=tools.length>6?104:88;const b=document.createElement("button");b.type="button";b.className="gb-radial-item";b.dataset.tool=tool;b.title=label;b.innerHTML=`<span>${label}</span>`;b.style.left=`calc(50% + ${Math.cos(angle)*radius}px)`;b.style.top=`calc(50% + ${Math.sin(angle)*radius}px)`;b.addEventListener("click",()=>{if(tool==="undo"){drawings.pop();save();render();menu.classList.remove("open");return;}if(tool==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];selectedIndex=-1;save();render();}menu.classList.remove("open");return;}if(tool==="hide"){hidden=true;render();menu.classList.remove("open");return;}if(tool==="show"){hidden=false;render();menu.classList.remove("open");return;}if(tool==="magnet"){magnet=!magnet;setTool("select",magnet?"MAGNET ON":"CURSOR");return;}setTool(tool,label);});itemHost.appendChild(b);});}
     main.addEventListener("click",()=>menu.classList.toggle("open"));
-    hud.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.nav){pageIndex=(pageIndex+(b.dataset.nav==="next"?1:-1)+pages.length)%pages.length;renderMenu();}else if(b.dataset.action==="undo"){drawings.pop();save();render();}else if(b.dataset.action==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];save();render();}}});
+    hud.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.nav){pageIndex=(pageIndex+(b.dataset.nav==="next"?1:-1)+pages.length)%pages.length;renderMenu();}else if(b.dataset.action==="edit"){editSelected();}else if(b.dataset.action==="delete"){deleteSelected();}else if(b.dataset.action==="undo"){drawings.pop();selectedIndex=-1;save();render();}else if(b.dataset.action==="clear"){if(confirm("Clear all drawings on this chart?")){drawings=[];selectedIndex=-1;save();render();}}});
     function pointFromEvent(e){const r=svg.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;let t=chart.timeScale().coordinateToTime(x),p=candles.coordinateToPrice(y);if(t==null||!Number.isFinite(p))return null;return{time:typeof t==="number"?t:t.timestamp,price:p};}
     function xy(p){if(!p)return null;const x=chart.timeScale().timeToCoordinate(p.time),y=candles.priceToCoordinate(p.price);return Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;}
     function esc(v){return String(v).replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
-    function ln(x1,y1,x2,y2,c="#e7bd55",dash=""){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.6" ${dash?`stroke-dasharray="${dash}"`:""}/>`;}
+    let drawWidth=1.6;function ln(x1,y1,x2,y2,c="#e7bd55",dash=""){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${drawWidth}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;}
     function txt(x,y,t,c="#e7bd55"){return `<text x="${x}" y="${y}" fill="${c}" font-size="10" font-weight="700" paint-order="stroke" stroke="#10131a" stroke-width="3">${esc(t)}</text>`;}
-    function render(){const w=chartElement.clientWidth,h=chartElement.clientHeight;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);if(hidden){svg.innerHTML="";return;}let out="";const list=draft?[...drawings,draft]:drawings;for(const d of list){const a=xy(d.a),b=xy(d.b||d.a);if(!a)continue;const z=b||a,c=d.color||"#e7bd55",x=Math.min(a.x,z.x),y=Math.min(a.y,z.y),ww=Math.abs(z.x-a.x),hh=Math.abs(z.y-a.y),midX=(a.x+z.x)/2,midY=(a.y+z.y)/2;
+    function render(){const w=chartElement.clientWidth,h=chartElement.clientHeight;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);if(hidden){svg.innerHTML="";return;}let out="";const list=draft?[...drawings,draft]:drawings;for(let i=0;i<list.length;i++){const d=list[i];const a=xy(d.a),b=xy(d.b||d.a);if(!a)continue;const z=b||a,c=d.color||"#e7bd55";drawWidth=d.width||1.6;const x=Math.min(a.x,z.x),y=Math.min(a.y,z.y),ww=Math.abs(z.x-a.x),hh=Math.abs(z.y-a.y),midX=(a.x+z.x)/2,midY=(a.y+z.y)/2;
       if(["trend","arrow","info","regression","projection","price_time"].includes(d.type))out+=ln(a.x,a.y,z.x,z.y,c)+ (d.type==="arrow"?txt(z.x,z.y,"➤"):"");
       else if(["ray","extended","h_ray"].includes(d.type)){if(d.type==="h_ray")out+=ln(a.x,a.y,w-55,a.y,c,"5 3");else{const dx=z.x-a.x,dy=z.y-a.y,k=Math.max(w/Math.max(Math.abs(dx),1),h/Math.max(Math.abs(dy),1));out+=ln(d.type==="extended"?0:a.x,d.type==="extended"?a.y-dy*(a.x/Math.max(dx,1)):a.y,a.x+dx*k,a.y+dy*k,c,"5 3");}}
       else if(d.type==="horizontal"||d.type==="price_label")out+=ln(0,a.y,w-55,a.y,c,"5 3")+txt(7,a.y-5,`${d.a.price.toFixed(2)}`,c);
@@ -904,11 +950,29 @@ waitForChartLibrary();
       else if(["measure","date_range"].includes(d.type)){const delta=d.b.price-d.a.price,dt=Math.abs(d.b.time-d.a.time);out+=ln(a.x,a.y,z.x,z.y,"#55b8ff","4 3")+txt(midX,midY-7,`${delta>=0?"+":""}${delta.toFixed(2)} · ${Math.abs(delta/d.a.price*100).toFixed(2)}% · ${dt}s`,"#55b8ff");}
       else if(["text","callout","free_text","price_label"].includes(d.type)){const t=d.text||"Note";out+=txt(a.x+4,a.y-5,t,c);}
       else if(d.type==="gannfan"){[1,2,3,.5].forEach(v=>out+=ln(a.x,a.y,z.x,a.y+(z.y-a.y)*v,c,"4 3"));}
-    }svg.innerHTML=out;}
+      // Invisible hit target: tapping an existing object selects it instead of creating another.
+      out+=`<line class="gb-hit ${selectedIndex===i?"gb-selected":""}" data-hit="${i}" x1="${a.x}" y1="${a.y}" x2="${z.x}" y2="${z.y}"/>`;
+      if(selectedIndex===i){out+=`<circle class="gb-handle" data-handle="a" data-hit="${i}" cx="${a.x}" cy="${a.y}" r="6"/>`;if(d.b)out+=`<circle class="gb-handle" data-handle="b" data-hit="${i}" cx="${z.x}" cy="${z.y}" r="6"/>`;out+=txt(a.x+8,a.y-10,"SELECTED · drag handles to edit",c);}
+    }menu.classList.toggle("has-selection",selectedIndex>=0);svg.innerHTML=out;}
     svg.style.pointerEvents="none";
-    svg.addEventListener("pointerdown",e=>{if(["select","crosshair","magnet"].includes(activeTool))return;const p=pointFromEvent(e);if(!p)return;dragging=true;draft={type:activeTool,a:p,b:p};if(activeTool==="brush")draft.points=[p];if(["channel","dischannel","pitchfork","abcd","harmonic","elliott5","elliott3","headshoulders","triangle_pattern","zigzag","polyline"].includes(activeTool))draft.points=[p];svg.setPointerCapture(e.pointerId);render();});
-    svg.addEventListener("pointermove",e=>{if(!dragging||!draft)return;const p=pointFromEvent(e);if(!p)return;if(draft.type==="brush"||draft.points)draft.points.push(p);draft.b=p;if(["channel","dischannel","pitchfork"].includes(draft.type)&&draft.points.length>2)draft.c=p;render();});
-    function finish(e){if(!dragging||!draft)return;const p=pointFromEvent(e);if(p)draft.b=p;if(["text","callout","free_text"].includes(draft.type)){const v=prompt("Enter chart annotation:");if(v&&v.trim())draft.text=v.trim();else draft=null;}if(draft){if(draft.points&&draft.points.length>2)draft.c=draft.points[Math.floor(draft.points.length/2)];drawings.push(draft);save();}draft=null;dragging=false;render();}
+    svg.addEventListener("pointerdown",e=>{
+      const hit=e.target.closest("[data-hit]");
+      if(activeTool==="select"||activeTool==="crosshair"||activeTool==="magnet"){
+        if(!hit){if(activeTool==="select"){selectedIndex=-1;render();}return;}
+        selectedIndex=Number(hit.dataset.hit);const d=drawings[selectedIndex];if(!d)return;
+        const p=pointFromEvent(e);if(!p)return;editDrag={kind:hit.dataset.handle||"body",start:p,original:JSON.parse(JSON.stringify(d))};svg.setPointerCapture(e.pointerId);render();e.preventDefault();return;
+      }
+      // Drawing tools only create an object when a drawing tool is explicitly active.
+      const p=pointFromEvent(e);if(!p)return;selectedIndex=-1;dragging=true;draft={type:activeTool,a:p,b:p};if(activeTool==="brush")draft.points=[p];if(["channel","dischannel","pitchfork","abcd","harmonic","elliott5","elliott3","headshoulders","triangle_pattern","zigzag","polyline"].includes(activeTool))draft.points=[p];svg.setPointerCapture(e.pointerId);render();
+    });
+    svg.addEventListener("pointermove",e=>{
+      if(editDrag&&selectedIndex>=0){const p=pointFromEvent(e);if(!p)return;const d=drawings[selectedIndex],o=editDrag.original;if(editDrag.kind==="a")d.a=p;else if(editDrag.kind==="b")d.b=p;else{const dt=p.time-editDrag.start.time,dp=p.price-editDrag.start.price;const move=q=>q?{time:q.time+dt,price:q.price+dp}:q;d.a=move(o.a);d.b=move(o.b);d.c=move(o.c);if(o.points)d.points=o.points.map(move);}render();return;}
+      if(!dragging||!draft)return;const p=pointFromEvent(e);if(!p)return;if(draft.type==="brush"||draft.points)draft.points.push(p);draft.b=p;if(["channel","dischannel","pitchfork"].includes(draft.type)&&draft.points.length>2)draft.c=p;render();
+    });
+    function finish(e){
+      if(editDrag){save();editDrag=null;render();return;}
+      if(!dragging||!draft)return;const p=pointFromEvent(e);if(p)draft.b=p;if(["text","callout","free_text"].includes(draft.type)){const v=prompt("Enter chart annotation:");if(v&&v.trim())draft.text=v.trim();else draft=null;}if(draft){if(draft.points&&draft.points.length>2)draft.c=draft.points[Math.floor(draft.points.length/2)];drawings.push(draft);selectedIndex=drawings.length-1;save();activeTool="select";main.innerHTML="＋<small>SELECT</small>";svg.style.pointerEvents="none";}draft=null;dragging=false;render();
+    }
     svg.addEventListener("pointerup",finish);svg.addEventListener("pointercancel",finish);
     chart.timeScale().subscribeVisibleTimeRangeChange(render);new ResizeObserver(render).observe(chartElement);renderMenu();render();return{render};
   }
@@ -966,6 +1030,13 @@ waitForChartLibrary();
   }
 
   async function loadChart() {
+    if (window.GoldBotMarketClock?.isClosed()) {
+      statusElement.textContent = "MARKET CLOSED";
+      priceElement.textContent = "MARKET CLOSED";
+      timeElement.textContent = "Gold trading paused · awaiting reopening";
+      updatedElement.textContent = "Indicators paused for market closure";
+      return;
+    }
     try {
       statusElement.textContent = "UPDATING";
 
@@ -1292,14 +1363,7 @@ function fmtCandleAge(value) {
       return "gold";
     }
     function marketSession(now = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Africa/Johannesburg", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).formatToParts(now);
-      const values = {};
-      for (const part of parts) values[part.type] = part.value;
-      const minutes = Number(values.hour) * 60 + Number(values.minute);
-      if (values.weekday === "Sat" || values.weekday === "Sun" || minutes >= 23 * 60) return "MARKET CLOSED";
-      return "MARKET OPEN";
+      return window.GoldBotMarketClock?.isClosed(now) ? "MARKET CLOSED" : "MARKET OPEN";
     }
     function normaliseSignal(value) {
       const s = String(value || "").toUpperCase().replace(/[_-]+/g, " ").trim();
@@ -1813,6 +1877,13 @@ function frameCard(title, tf) {
       };
     }
     function paintPrice(view, error) {
+      if (session === "MARKET CLOSED") {
+        $("goldPrice").textContent = "MARKET CLOSED";
+        $("priceNote").textContent = "Gold trading is closed. Live price updates resume when the market reopens.";
+        $("goldBid").textContent = $("goldAsk").textContent = $("goldSpread").textContent = $("goldRange").textContent = "—";
+        $("priceMeta").textContent = "MARKET CLOSED · XAU/USD · SOUTH AFRICA TIME";
+        return;
+      }
       if (!view) {
         $("goldPrice").textContent = "Unavailable";
         $("priceNote").textContent = error || "Connecting to market data…";
@@ -1832,6 +1903,16 @@ function frameCard(title, tf) {
     }
     function paintSignal(view, lock, error) {
       const node = $("signal");
+      if (session === "MARKET CLOSED") {
+        node.textContent = "MARKET CLOSED"; node.className = "metric gold";
+        $("signalSub").textContent = "XAU/USD · South Africa time";
+        $("signalReason").textContent = "Gold trading is closed. Signal generation and trade evaluation are paused until reopening.";
+        $("signalSetup").textContent = "Entry — · Stop — · Target — · R:R —";
+        $("signalEngine").textContent = "MARKET CLOSED · SIGNALS PAUSED";
+        $("signalLock").textContent = "No new paper signals while the market is closed.";
+        $("freshness").replaceChildren(el("div", "market-closed-note", "All live signal inputs paused for market closure"));
+        showError("signalError", ""); return;
+      }
       if (!view) {
         node.textContent = error ? "UNAVAILABLE" : "LOADING";
         node.className = "metric gold";
@@ -1863,6 +1944,7 @@ function frameCard(title, tf) {
     function drawChart(points, error) {
       const svg = $("chart");
       svg.replaceChildren();
+      if (session === "MARKET CLOSED") { $("chartMeta").textContent = "MARKET CLOSED · Historical candles retained; live updates paused"; showError("chartError", ""); return; }
       showError("chartError", error || "");
       if (!points || !points.length) return;
       const w = 640, h = 176, left = 54, right = 8, top = 10, bottom = 8;
@@ -1895,6 +1977,12 @@ function frameCard(title, tf) {
       });
     }
     function paintAnalysis(view, error) {
+      if (session === "MARKET CLOSED") {
+        $("analysisSummary").textContent = "MARKET CLOSED — multi-timeframe analysis paused until gold trading reopens.";
+        $("analysisUpdated").textContent = "Market closed · indicators paused";
+        $("timeframes").replaceChildren(el("p", "market-closed-note", "1H and other timeframe indicators are paused. No connection issue."));
+        showError("analysisError", ""); return;
+      }
       $("analysisSummary").textContent = view ? view.summary : error ? "Market analysis could not be loaded." : "Loading market analysis…";
       $("analysisUpdated").textContent = view && view.updated ? view.updated : "Hourly closes from gold-candles";
       const holder = $("timeframes");
@@ -1921,6 +2009,10 @@ function frameCard(title, tf) {
       showError("analysisError", error || "");
     }
     function paintDxy(view, error) {
+      if (session === "MARKET CLOSED") {
+        $("dxyStatus").textContent = "MARKET CLOSED"; $("dxyValue").textContent = $("dxyChange").textContent = "—";
+        $("dxyChange").className = ""; $("dxyBias").textContent = "Paused"; $("dxyContext").textContent = "Gold market closed"; $("dxyUpdated").textContent = "Indicators paused until reopening"; return;
+      }
       $("dxyStatus").textContent = view ? view.status : error ? "CONNECTION ERROR" : "WAITING";
       $("dxyValue").textContent = view ? view.value : "—";
       const change = $("dxyChange");
@@ -1932,6 +2024,7 @@ function frameCard(title, tf) {
     }
     function paintSmc(view, error) {
       const holder = $("smcGroups");
+      if (session === "MARKET CLOSED") { holder.replaceChildren(); $("smcNote").textContent = "MARKET CLOSED — market-structure indicators paused until gold trading reopens."; $("smcUpdated").textContent = "No connection issue · waiting for market reopening"; showError("smcError", ""); return; }
       holder.replaceChildren();
       if (view) {
         for (const group of view.groups) {
@@ -2020,6 +2113,7 @@ function frameCard(title, tf) {
     // SMC is an independent 15-minute market-structure feed.
     // It must never wait for, or be gated by, 1m/5m candle closes or dashboard refreshes.
     async function refreshSmc() {
+      if (session === "MARKET CLOSED") { paintSmc(null, ""); return; }
       if (smcBusy) return;
       smcBusy = true;
       try {
@@ -2075,10 +2169,11 @@ function frameCard(title, tf) {
         paintNews(newsR.data, newsR.error);
         paintJournal(journalR.data, journalR.error);
         paintPerformance(perfR.data, perfR.error);
+        const marketClosed = session === "MARKET CLOSED";
         const ok = Boolean(priceR.data || lastPrice) && Boolean(signalR.data);
-        $("status").textContent = ok ? "Connected" : "Check feeds";
-        $("status").className = "status " + (ok ? "ok" : "bad");
-        $("lastRefresh").textContent = "Dashboard refreshed " + fmtClock() + " SAST" + (snapshot?.snapshot_timestamp ? " · Gold snapshot " + fmtDate(snapshot.snapshot_timestamp) : "");
+        $("status").textContent = marketClosed ? "APP CLOSED · MARKET CLOSED" : ok ? "Connected" : "Check feeds";
+        $("status").className = "status " + (marketClosed ? "closed" : ok ? "ok" : "bad");
+        $("lastRefresh").textContent = (marketClosed ? "Gold market closed · indicators paused · " : "Dashboard refreshed ") + fmtClock() + " SAST" + (snapshot?.snapshot_timestamp ? " · Last snapshot " + fmtDate(snapshot.snapshot_timestamp) : "");
       } finally {
         busy = false;
         $("refreshButton").disabled = false;
