@@ -258,7 +258,8 @@
 
 <script>
 /* One short-lived snapshot cache shared by the dashboard and both live charts. */
-window.GoldBotSnapshot = window.GoldBotSnapshot || (() => {
+if (typeof window.GoldBotSnapshot?.get !== "function") {
+  window.GoldBotSnapshot = (() => {
   const url = "https://ayfdcfvyeqbjslumfgxf.supabase.co/functions/v1/gold-market-snapshot";
   const key = "sb_publishable_t45Mz6GdYDnu05OlIvqJAg_4g2aooQ2";
   let cached = null;
@@ -284,6 +285,7 @@ window.GoldBotSnapshot = window.GoldBotSnapshot || (() => {
   }
   return { get };
 })();
+  }
 // Shared market-session state: Saturday/Sunday and the Friday close are normal closures, not feed failures.
 window.GoldBotMarketClock = window.GoldBotMarketClock || {
   isClosed(now = new Date()) {
