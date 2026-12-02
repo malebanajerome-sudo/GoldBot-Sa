@@ -822,642 +822,6 @@ waitForChartLibrary();
     lastValueVisible: true
   });
 
-<section id="gb-smc-terminal">
-<style>
-#gb-smc-terminal {
-  --gold:#e7bd55;
-  --gold2:#a9873e;
-  --bg:#080a0e;
-  --panel:#10141b;
-  --panel2:#151a22;
-  --line:#292f39;
-  --muted:#89919d;
-  --green:#35c995;
-  --red:#ed6877;
-  --purple:#b58bfa;
-  --blue:#6d9eea;
-  background:var(--bg);
-  color:#f2f0e9;
-  border:1px solid #393321;
-  border-radius:17px;
-  padding:clamp(12px,2vw,24px);
-  margin:26px 0;
-  width:100%;
-  box-sizing:border-box;
-  font-family:Outfit,system-ui,sans-serif;
-  overflow:hidden;
-}
-#gb-smc-terminal * {box-sizing:border-box}
-#gb-smc-terminal .gb-brand {
-  display:flex;align-items:center;gap:12px;
-}
-#gb-smc-terminal .gb-mark {
-  width:43px;height:43px;display:grid;place-items:center;
-  border:1px solid var(--gold2);border-radius:10px;
-  color:var(--gold);font-family:Georgia,serif;
-  font-size:23px;font-weight:bold;
-}
-#gb-smc-terminal .gb-kicker {
-  color:var(--gold);font-size:10px;letter-spacing:2.5px;
-  text-transform:uppercase;font-weight:700;
-}
-#gb-smc-terminal .gb-title {
-  font-family:Georgia,serif;font-size:clamp(22px,3vw,31px);
-  letter-spacing:.2px;margin:3px 0 0;
-}
-#gb-smc-terminal .gb-sub {
-  color:var(--muted);font-size:11px;margin-top:5px;
-}
-#gb-smc-terminal .gb-top {
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:15px;padding-bottom:20px;
-  border-bottom:1px solid var(--line);
-}
-#gb-smc-terminal .gb-live {
-  display:flex;align-items:center;gap:8px;
-  border:1px solid #285340;background:#10251c;
-  color:#72d8a5;border-radius:30px;padding:8px 12px;
-  font-size:10px;letter-spacing:1px;
-}
-#gb-smc-terminal .gb-pulse {
-  width:7px;height:7px;border-radius:50%;
-  background:#45d795;box-shadow:0 0 9px #45d795;
-}
-#gb-smc-terminal .gb-overview {
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:9px;margin:17px 0;
-}
-#gb-smc-terminal .gb-metric {
-  background:linear-gradient(145deg,#171c25,#0e1219);
-  border:1px solid var(--line);border-radius:10px;
-  padding:13px;min-width:0;
-}
-#gb-smc-terminal .gb-metric small {
-  color:var(--muted);font-size:9px;letter-spacing:1.1px;
-  display:block;margin-bottom:8px;
-}
-#gb-smc-terminal .gb-metric strong {
-  font-size:clamp(15px,2vw,21px);
-  overflow-wrap:anywhere;display:block;
-}
-#gb-smc-terminal .gb-gold {color:var(--gold)}
-#gb-smc-terminal .gb-green {color:var(--green)}
-#gb-smc-terminal .gb-red {color:var(--red)}
-#gb-smc-terminal .gb-toolbar {
-  display:flex;align-items:center;justify-content:space-between;
-  flex-wrap:wrap;gap:10px;margin:17px 0 11px;
-}
-#gb-smc-terminal .gb-toolbar-group {
-  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
-}
-#gb-smc-terminal button {
-  background:#171c25;border:1px solid #303743;color:#cbd0d9;
-  padding:9px 12px;border-radius:7px;font-size:10px;
-  letter-spacing:.3px;cursor:pointer;
-}
-#gb-smc-terminal button:hover,
-#gb-smc-terminal button.active {
-  color:var(--gold);border-color:var(--gold2);
-  background:#282315;
-}
-#gb-smc-terminal .gb-chart-shell {
-  border:1px solid #35302a;border-radius:12px;
-  background:#090d13;overflow:hidden;
-}
-#gb-smc-terminal .gb-chart-heading {
-  padding:14px 16px;display:flex;align-items:center;
-  justify-content:space-between;gap:10px;flex-wrap:wrap;
-  border-bottom:1px solid var(--line);
-  background:linear-gradient(90deg,#171b22,#0d1117);
-}
-#gb-smc-terminal .gb-chart-heading strong {
-  color:#f1e8d1;font-size:12px;letter-spacing:1.3px;
-}
-#gb-smc-terminal .gb-chart-heading span {
-  color:var(--muted);font-size:10px;
-}
-#gb-smc-terminal .gb-chart-wrap {
-  position:relative;width:100%;min-height:390px;
-  background:#090d13;overflow:hidden;
-}
-#gb-smc-terminal #gb-smc-svg {
-  display:block;width:100%;height:auto;min-height:390px;
-  touch-action:pan-y;
-}
-#gb-smc-terminal .gb-inspector {
-  margin:12px 14px 14px;padding:12px 14px;
-  background:#151a23;border:1px solid #34313a;
-  border-left:3px solid var(--gold);border-radius:7px;
-  min-height:55px;
-}
-#gb-smc-terminal .gb-inspector strong {
-  color:var(--gold);font-size:11px;letter-spacing:.8px;
-}
-#gb-smc-terminal .gb-inspector p {
-  color:#c3c9d2;font-size:11px;line-height:1.6;margin:5px 0 0;
-}
-#gb-smc-terminal .gb-chart-foot {
-  padding:0 15px 13px;display:flex;justify-content:space-between;
-  gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px;
-}
-#gb-smc-terminal .gb-section-title {
-  color:var(--gold);font-family:Georgia,serif;
-  font-size:17px;margin:24px 0 11px;
-}
-#gb-smc-terminal .gb-panels {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:11px;
-}
-#gb-smc-terminal .gb-panel {
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:10px;padding:15px;min-width:0;
-}
-#gb-smc-terminal .gb-panel-head {
-  display:flex;justify-content:space-between;align-items:center;
-  gap:8px;margin-bottom:12px;
-}
-#gb-smc-terminal .gb-panel-head strong {
-  font-size:10px;letter-spacing:1.2px;color:#eee8dc;
-}
-#gb-smc-terminal .gb-count {
-  font-size:9px;color:var(--gold);border:1px solid #51452d;
-  border-radius:20px;padding:4px 7px;
-}
-#gb-smc-terminal .gb-list {
-  display:flex;flex-direction:column;gap:7px;
-  max-height:300px;overflow:auto;
-}
-#gb-smc-terminal .gb-entry {
-  padding:10px;background:var(--panel2);
-  border:1px solid #272e38;border-left:3px solid var(--gold2);
-  border-radius:6px;font-size:11px;line-height:1.55;
-  cursor:pointer;
-}
-#gb-smc-terminal .gb-entry.bull {border-left-color:var(--green)}
-#gb-smc-terminal .gb-entry.bear {border-left-color:var(--red)}
-#gb-smc-terminal .gb-entry.neutral {border-left-color:var(--purple)}
-#gb-smc-terminal .gb-entry b {color:#f2eee5}
-#gb-smc-terminal .gb-entry small {
-  display:block;color:var(--muted);font-size:9px;margin-top:4px;
-}
-#gb-smc-terminal .gb-empty {
-  color:var(--muted);font-size:11px;padding:12px 4px;
-}
-#gb-smc-terminal .gb-diagnostics {
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px;
-}
-#gb-smc-terminal .gb-diagnostic {
-  background:#151a22;padding:11px;border-radius:7px;
-  border:1px solid var(--line);
-}
-#gb-smc-terminal .gb-diagnostic small {
-  color:var(--muted);font-size:9px;display:block;margin-bottom:6px;
-}
-#gb-smc-terminal .gb-diagnostic b {font-size:15px;color:#eee5d2}
-#gb-smc-terminal .gb-error {
-  color:#ff8994;background:#26171b;border:1px solid #64333b;
-  padding:12px;border-radius:8px;font-size:11px;
-}
-#gb-smc-terminal .gb-footer {
-  border-top:1px solid var(--line);margin-top:22px;padding-top:13px;
-  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  color:#747d8b;font-size:9px;letter-spacing:.6px;
-}
-@media(max-width:800px) {
-  #gb-smc-terminal .gb-overview {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #gb-smc-terminal .gb-overview .gb-metric:first-child {grid-column:span 2}
-}
-@media(max-width:540px) {
-  #gb-smc-terminal .gb-panels {grid-template-columns:1fr}
-  #gb-smc-terminal .gb-diagnostics {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #gb-smc-terminal .gb-chart-wrap {min-height:350px}
-  #gb-smc-terminal #gb-smc-svg {min-height:350px}
-}
-</style>
-
-<div class="gb-top">
-  <div class="gb-brand">
-    <div class="gb-mark">G</div>
-    <div>
-      <div class="gb-kicker">STACKS CO. · GOLD INTELLIGENCE</div>
-      <div class="gb-title">GoldBot-ZA</div>
-      <div class="gb-sub">Institutional Market Structure Terminal</div>
-    </div>
-  </div>
-  <div class="gb-live"><i class="gb-pulse"></i><span id="gb-smc-status">CONNECTING TO MARKET</span></div>
-</div>
-
-<div class="gb-overview">
-  <div class="gb-metric">
-    <small>XAU/USD · LIVE SNAPSHOT PRICE</small>
-    <strong class="gb-gold" id="gb-smc-price">—</strong>
-  </div>
-  <div class="gb-metric">
-    <small>15M STRUCTURE</small>
-    <strong id="gb-smc-bias">—</strong>
-  </div>
-  <div class="gb-metric">
-    <small>EVENT BIAS</small>
-    <strong id="gb-smc-event-bias">—</strong>
-  </div>
-  <div class="gb-metric">
-    <small>DEALING RANGE</small>
-    <strong id="gb-smc-range">—</strong>
-  </div>
-  <div class="gb-metric">
-    <small>PRICE LOCATION</small>
-    <strong id="gb-smc-zone">—</strong>
-  </div>
-</div>
-
-<div class="gb-toolbar">
-  <div class="gb-toolbar-group">
-    <button id="gb-smc-zoom-out">−</button>
-    <button id="gb-smc-zoom-in">+</button>
-    <button id="gb-smc-reset" class="active">RESET VIEW</button>
-  </div>
-  <div class="gb-toolbar-group" id="gb-smc-layers">
-    <button class="active" data-layer="fvg">FVG</button>
-    <button class="active" data-layer="ob">OB</button>
-    <button class="active" data-layer="liq">LIQUIDITY</button>
-    <button class="active" data-layer="bos">BOS</button>
-    <button class="active" data-layer="choch">CHoCH / MSS</button>
-    <button class="active" data-layer="swings">SWINGS</button>
-  </div>
-</div>
-
-<div class="gb-chart-shell">
-  <div class="gb-chart-heading">
-    <strong>01 / XAUUSD · 15 MINUTE STRUCTURE</strong>
-    <span id="gb-smc-snapshot">AWAITING SYNCHRONIZED SNAPSHOT</span>
-  </div>
-  <div class="gb-chart-wrap">
-    <svg id="gb-smc-svg" viewBox="0 0 1400 690" role="img" aria-label="GoldBot 15 minute candlestick chart with smart money structure"></svg>
-  </div>
-  <div class="gb-inspector" id="gb-smc-inspector">
-    <strong>MARKET INTELLIGENCE</strong>
-    <p>Select a chart annotation or structure event to inspect its details.</p>
-  </div>
-  <div class="gb-chart-foot">
-    <span>15M · COMPLETED CANDLES · UTC+2 DISPLAY</span>
-    <span id="gb-smc-chart-source">BIQUOTE DATA</span>
-  </div>
-</div>
-
-<div class="gb-section-title">02 / Structure Intelligence</div>
-<div class="gb-panels">
-  <div class="gb-panel">
-    <div class="gb-panel-head"><strong>FAIR VALUE GAPS</strong><span class="gb-count" id="gb-smc-fvg-count">0 ZONES</span></div>
-    <div class="gb-list" id="gb-smc-fvgs"></div>
-  </div>
-  <div class="gb-panel">
-    <div class="gb-panel-head"><strong>ORDER BLOCKS</strong><span class="gb-count" id="gb-smc-ob-count">0 ZONES</span></div>
-    <div class="gb-list" id="gb-smc-obs"></div>
-  </div>
-  <div class="gb-panel">
-    <div class="gb-panel-head"><strong>LIQUIDITY INTELLIGENCE</strong><span class="gb-count" id="gb-smc-liq-count">0 LEVELS</span></div>
-    <div class="gb-list" id="gb-smc-liquidity"></div>
-  </div>
-  <div class="gb-panel">
-    <div class="gb-panel-head"><strong>STRUCTURE BREAKS & SHIFTS</strong><span class="gb-count" id="gb-smc-event-count">0 EVENTS</span></div>
-    <div class="gb-list" id="gb-smc-events"></div>
-  </div>
-</div>
-
-<div class="gb-section-title">03 / Market Diagnostics</div>
-<div class="gb-panel">
-  <div class="gb-diagnostics">
-    <div class="gb-diagnostic"><small>COMPLETED CANDLES</small><b id="gb-smc-candles">—</b></div>
-    <div class="gb-diagnostic"><small>CONFIRMED SWINGS</small><b id="gb-smc-swings">—</b></div>
-    <div class="gb-diagnostic"><small>15M ATR</small><b id="gb-smc-atr">—</b></div>
-    <div class="gb-diagnostic"><small>LIQUIDITY SWEEPS</small><b id="gb-smc-sweeps">—</b></div>
-  </div>
-  <p class="gb-sub" id="gb-smc-diagnostics">Waiting for synchronized market data.</p>
-</div>
-
-<div class="gb-footer">
-  <span>GOLDBOT-ZA · STACKS CO.</span>
-  <span>MARKET STRUCTURE ANALYSIS · NOT AN EXECUTION INSTRUCTION</span>
-</div>
-
-<script>
-(() => {
-  const root=document.getElementById("gb-smc-terminal");
-  if(!root || root.dataset.initialized==="1")return;
-  root.dataset.initialized="1";
-
-  const URL="https://ayfdcfvyeqbjslumfgxf.supabase.co/functions/v1/gold-smc-chart-data";
-  const KEY="sb_publishable_t45Mz6GdYDnu05OlIvqJAg_4g2aooQ2";
-  const $=id=>root.querySelector("#"+id);
-  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const n=v=>Number.isFinite(Number(v))?Number(v):null;
-  const price=v=>n(v)===null?"—":Number(v).toFixed(2);
-  const time=v=>v?new Date(v).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"Time unavailable";
-
-  let data=null;
-  let visible={fvg:true,ob:true,liq:true,bos:true,choch:true,swings:true};
-  let candleWindow=85;
-  let offset=0;
-
-  function inspect(title,detail) {
-    $("gb-smc-inspector").innerHTML=
-      `<strong>${esc(title)}</strong><p>${esc(detail)}</p>`;
-  }
-
-  root.querySelectorAll("[data-layer]").forEach(b=>{
-    b.addEventListener("click",()=>{
-      const k=b.dataset.layer;
-      visible[k]=!visible[k];
-      b.classList.toggle("active",visible[k]);
-      if(data)draw();
-    });
-  });
-
-  $("gb-smc-zoom-in").onclick=()=>{candleWindow=Math.max(25,candleWindow-10);offset=0;if(data)draw();};
-  $("gb-smc-zoom-out").onclick=()=>{candleWindow=Math.min(150,candleWindow+10);offset=0;if(data)draw();};
-  $("gb-smc-reset").onclick=()=>{candleWindow=85;offset=0;if(data)draw();};
-
-  function addEntry(container,title,detail,when,cls,callback) {
-    const el=document.createElement("div");
-    el.className="gb-entry "+(cls||"");
-    const b=document.createElement("b");b.textContent=title;
-    const d=document.createElement("div");d.textContent=detail;
-    const small=document.createElement("small");small.textContent=when||"";
-    el.append(b,d,small);
-    if(callback)el.addEventListener("click",callback);
-    container.appendChild(el);
-  }
-
-  function renderPanels() {
-    const s=data.smc||{};
-    const liq=s.liquidity||{};
-    const events=s.structureEvents?.recent||[];
-    const fvgs=s.fairValueGaps||[];
-    const obs=s.orderBlocks||[];
-
-    const f=$("gb-smc-fvgs");f.innerHTML="";
-    fvgs.slice().reverse().forEach(z=>{
-      addEntry(f,z.type,
-        `${price(z.low)} – ${price(z.high)} · Mid ${price(z.midpoint)} · ${z.mitigated?"Mitigated":"Unmitigated"}`,
-        time(z.formed_at),z.type.includes("BULLISH")?"bull":"bear",
-        ()=>inspect(z.type,`Zone ${price(z.low)} to ${price(z.high)}. Midpoint ${price(z.midpoint)}. ${z.mitigated?"The midpoint has been crossed by subsequent price action.":"No midpoint mitigation detected."} Formed ${time(z.formed_at)}.`));
-    });
-    if(!fvgs.length)f.innerHTML='<div class="gb-empty">No qualifying fair value gaps detected.</div>';
-
-    const o=$("gb-smc-obs");o.innerHTML="";
-    obs.slice().reverse().forEach(z=>{
-      addEntry(o,z.type,
-        `${price(z.low)} – ${price(z.high)} · Mid ${price(z.midpoint)} · ${z.invalidated?"Invalidated":"Not invalidated"}`,
-        time(z.time),z.type.includes("BULLISH")?"bull":"bear",
-        ()=>inspect(z.type,`Order block range ${price(z.low)} to ${price(z.high)}. ${z.invalidated?"Invalidated by a later close through the block.":"No invalidation detected."} Associated structure event: ${z.event_type}.`));
-    });
-    if(!obs.length)o.innerHTML='<div class="gb-empty">No qualifying order blocks detected.</div>';
-
-    const l=$("gb-smc-liquidity");l.innerHTML="";
-    const pools=[...(liq.equal_high_pools||[]),...(liq.equal_low_pools||[])];
-    pools.slice().reverse().forEach(z=>addEntry(l,z.type,
-      `Liquidity level ${price(z.level)}`,time(z.second_time),"neutral",
-      ()=>inspect(z.type,`Equal liquidity level at ${price(z.level)}. First swing: ${time(z.first_time)}. Second swing: ${time(z.second_time)}.`)));
-    (liq.session_levels||[]).slice().reverse().forEach(z=>addEntry(l,z.session+" SESSION RANGE",
-      `High ${price(z.high)} · Low ${price(z.low)}`,z.session_date,"neutral",
-      ()=>inspect(z.session+" SESSION",`Completed session range. High ${price(z.high)}. Low ${price(z.low)}. Date ${z.session_date}.`)));
-    (liq.sweeps||[]).slice().reverse().forEach(z=>addEntry(l,z.type,
-      `Level ${price(z.level)} · Wick ${price(z.wick)}`,time(z.time),"bear",
-      ()=>inspect(z.type,`Liquidity level ${price(z.level)} was penetrated to ${price(z.wick)}, then price closed back beyond the level. Source: ${z.source||"swing liquidity"}.`)));
-    if(!l.children.length)l.innerHTML='<div class="gb-empty">No qualifying liquidity levels or sweeps detected.</div>';
-
-    const e=$("gb-smc-events");e.innerHTML="";
-    events.slice().reverse().forEach(z=>{
-      const bullish=z.type.includes("BULLISH");
-      const choch=z.type.includes("CHOCH");
-      const mss=choch&&z.displacement_valid;
-      const label=mss?"MSS":z.type.replace("BULLISH_","").replace("BEARISH_","");
-      addEntry(e,label,
-        `Break ${price(z.level)} · Displacement ${z.displacement_valid?"Confirmed":"Not confirmed"} · Body ${price(z.body_atr)} ATR`,
-        time(z.time),bullish?"bull":"bear",
-        ()=>inspect(label,`${z.type}. Broken swing level ${price(z.level)}. Body displacement ${price(z.body_atr)} ATR. Range displacement ${price(z.range_atr)} ATR. ${z.displacement_valid?"Displacement confirmation passed.":"Displacement confirmation did not pass."}`));
-    });
-    if(!events.length)e.innerHTML='<div class="gb-empty">No recent confirmed structure breaks.</div>';
-
-    $("gb-smc-fvg-count").textContent=fvgs.length+" ZONES";
-    $("gb-smc-ob-count").textContent=obs.length+" ZONES";
-    $("gb-smc-liq-count").textContent=(pools.length+(liq.session_levels||[]).length+(liq.sweeps||[]).length)+" LEVELS";
-    $("gb-smc-event-count").textContent=events.length+" EVENTS";
-  }
-
-  function draw() {
-    const svg=$("gb-smc-svg");
-    const candles=data.candles||[];
-    const s=data.smc||{};
-    const m=s.marketStructure||{};
-    const liq=s.liquidity||{};
-    const W=1400,H=690,L=76,R=100,T=42,B=48;
-    const plotW=W-L-R,plotH=H-T-B;
-    const visibleCandles=candles.slice(-Math.max(1,candleWindow-offset),candles.length-offset);
-    if(visibleCandles.length<5)return;
-
-    const startTime=Date.parse(visibleCandles[0].openTime);
-    const endTime=Date.parse(visibleCandles.at(-1).openTime)+900000;
-    const count=visibleCandles.length;
-    const step=plotW/count;
-    const x=i=>L+(i+.5)*step;
-    const yValues=visibleCandles.flatMap(b=>[+b.high,+b.low]);
-
-    const zones=[
-      ...(s.fairValueGaps||[]).filter(z=>!z.mitigated),
-      ...(s.orderBlocks||[]).filter(z=>!z.invalidated)
-    ];
-    zones.forEach(z=>yValues.push(+z.high,+z.low));
-    if(visible.liq){
-      [...(liq.equal_high_pools||[]),...(liq.equal_low_pools||[])].forEach(z=>yValues.push(+z.level));
-      (liq.session_levels||[]).forEach(z=>yValues.push(+z.high,+z.low));
-    }
-    const hi=Math.max(...yValues),lo=Math.min(...yValues);
-    const pad=(hi-lo)*.08||1;
-    const max=hi+pad,min=lo-pad;
-    const y=p=>T+(max-p)/(max-min)*plotH;
-    const parts=[];
-    const escAttr=esc;
-
-    parts.push(`<rect width="${W}" height="${H}" fill="#090d13"/>`);
-
-    // Premium / discount dealing range background.
-    const range=s.dealingRange||{};
-    if(n(range.high)!==null&&n(range.low)!==null&&range.high>range.low){
-      const eq=y((range.high+range.low)/2);
-      parts.push(`<rect x="${L}" y="${T}" width="${plotW}" height="${eq-T}" fill="#8b3e49" opacity=".055"/>`);
-      parts.push(`<rect x="${L}" y="${eq}" width="${plotW}" height="${T+plotH-eq}" fill="#26785d" opacity=".055"/>`);
-      parts.push(`<line x1="${L}" x2="${W-R}" y1="${eq}" y2="${eq}" stroke="#d4b66c" stroke-dasharray="5 6" opacity=".75"/>`);
-      parts.push(`<text x="${L+9}" y="${T+16}" fill="#bd7880" font-size="10" letter-spacing="2">PREMIUM</text>`);
-      parts.push(`<text x="${L+9}" y="${T+plotH-8}" fill="#54a98b" font-size="10" letter-spacing="2">DISCOUNT</text>`);
-      parts.push(`<text x="${W-R-6}" y="${eq-7}" text-anchor="end" fill="#d4b66c" font-size="10">EQUILIBRIUM</text>`);
-    }
-
-    // Price grid and scale.
-    for(let i=0;i<=8;i++){
-      const yy=T+i*plotH/8;
-      const p=max-i*(max-min)/8;
-      parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#242b35" stroke-width="1"/>`);
-      parts.push(`<text x="${W-R+10}" y="${yy+4}" fill="#8c96a4" font-size="12">${price(p)}</text>`);
-    }
-
-    // Zone rendering.
-    function zone(z,color,label,kind) {
-      const formed=Date.parse(z.formed_at||z.time);
-      const ix=visibleCandles.findIndex(b=>Date.parse(b.openTime)>=formed);
-      if(ix<0)return;
-      const xx=L+ix*step;
-      const yy=y(Math.max(+z.high,+z.low));
-      const bottom=y(Math.min(+z.high,+z.low));
-      const width=W-R-xx;
-      const id=escAttr(`${label} · ${price(z.low)}–${price(z.high)}`);
-      parts.push(`<g class="gb-annotation" data-title="${id}" data-detail="${escAttr(label+" zone "+price(z.low)+" to "+price(z.high)+". Formed "+time(z.formed_at||z.time)+".")}">`);
-      parts.push(`<rect x="${xx}" y="${yy}" width="${Math.max(0,width)}" height="${Math.max(2,bottom-yy)}" fill="${color}" opacity=".12" stroke="${color}" stroke-width="1" stroke-dasharray="5 4"/>`);
-      parts.push(`<text x="${xx+5}" y="${Math.max(T+12,yy+12)}" fill="${color}" font-size="10" font-weight="bold">${label}</text></g>`);
-    }
-    if(visible.fvg)(s.fairValueGaps||[]).filter(z=>!z.mitigated).slice(-20).forEach(z=>zone(z,z.type.includes("BULLISH")?"#d7b35e":"#c78e4e","FVG"));
-    if(visible.ob)(s.orderBlocks||[]).filter(z=>!z.invalidated).slice(-20).forEach(z=>zone(z,z.type.includes("BULLISH")?"#4c94d8":"#9272c9","OB"));
-
-    // Liquidity lines.
-    if(visible.liq){
-      const levels=[
-        ...(liq.equal_high_pools||[]).map(z=>({level:+z.level,label:"BSL · EQH",color:"#b58bfa",detail:z})),
-        ...(liq.equal_low_pools||[]).map(z=>({level:+z.level,label:"SSL · EQL",color:"#b58bfa",detail:z})),
-        ...(liq.session_levels||[]).slice(-8).flatMap(z=>[
-          {level:+z.high,label:z.session+" HIGH",color:"#8b75bc",detail:z},
-          {level:+z.low,label:z.session+" LOW",color:"#8b75bc",detail:z}
-        ])
-      ];
-      levels.forEach(z=>{
-        const yy=y(z.level);
-        parts.push(`<g class="gb-annotation" data-title="${escAttr(z.label)}" data-detail="${escAttr("Liquidity level "+price(z.level)+". "+JSON.stringify(z.detail))}">`);
-        parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${z.color}" stroke-width="1.2" stroke-dasharray="3 6" opacity=".85"/>`);
-        parts.push(`<text x="${L+6}" y="${yy-5}" fill="${z.color}" font-size="9">${escAttr(z.label)}</text></g>`);
-      });
-    }
-
-    // Candlesticks.
-    visibleCandles.forEach((b,i)=>{
-      const xx=x(i),up=+b.close>=+b.open;
-      const color=up?"#35c995":"#ed6877";
-      const top=y(Math.max(+b.open,+b.close));
-      const bottom=y(Math.min(+b.open,+b.close));
-      const body=Math.max(2,bottom-top);
-      const w=Math.max(3,step*.55);
-      parts.push(`<line x1="${xx}" x2="${xx}" y1="${y(+b.high)}" y2="${y(+b.low)}" stroke="${color}" stroke-width="1.5"/>`);
-      parts.push(`<rect x="${xx-w/2}" y="${top}" width="${w}" height="${body}" fill="${color}" rx="1"/>`);
-      if(i%Math.max(1,Math.floor(count/9))===0){
-        const label=new Date(b.openTime).toLocaleTimeString("en-ZA",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit"});
-        parts.push(`<text x="${xx}" y="${H-19}" fill="#89919d" text-anchor="middle" font-size="10">${label}</text>`);
-      }
-    });
-
-    // BOS, CHoCH and MSS annotations.
-    const events=s.structureEvents?.recent||[];
-    if(visible.bos||visible.choch){
-      events.slice(-35).forEach(ev=>{
-        const choch=ev.type.includes("CHOCH");
-        if(choch&&!visible.choch)return;
-        if(!choch&&!visible.bos)return;
-        const i=visibleCandles.findIndex(b=>b.openTime===ev.time);
-        if(i<0)return;
-        const bullish=ev.type.includes("BULLISH");
-        const mss=choch&&ev.displacement_valid;
-        const label=mss?"MSS":choch?"CHoCH":"BOS";
-        const color=bullish?"#35c995":"#ed6877";
-        const yy=y(+ev.level);
-        const xx=x(i);
-        parts.push(`<g class="gb-annotation" data-title="${label}" data-detail="${escAttr(ev.type+". Broken level "+price(ev.level)+". Displacement "+(ev.displacement_valid?"confirmed":"not confirmed")+". Candle "+time(ev.time))}">`);
-        parts.push(`<line x1="${xx}" x2="${Math.min(W-R,xx+step*5)}" y1="${yy}" y2="${yy}" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 3"/>`);
-        parts.push(`<rect x="${xx-3}" y="${yy-17}" width="${label.length*8+14}" height="17" rx="3" fill="#171c25" stroke="${color}"/>`);
-        parts.push(`<text x="${xx+4}" y="${yy-5}" fill="${color}" font-size="10" font-weight="bold">${label}</text></g>`);
-      });
-    }
-
-    // Confirmed swing points.
-    if(visible.swings){
-      [m.lastSwingHigh,m.lastSwingLow].forEach((sw,i)=>{
-        if(!sw)return;
-        const ix=visibleCandles.findIndex(b=>b.openTime===sw.time);
-        if(ix<0)return;
-        const xx=x(ix),yy=y(+sw.price);
-        const label=i?"SWING LOW":"SWING HIGH";
-        const color=i?"#35c995":"#ed6877";
-        parts.push(`<g class="gb-annotation" data-title="${label}" data-detail="${label} at ${price(sw.price)}. Confirmed swing candle ${time(sw.time)}.">`);
-        parts.push(`<circle cx="${xx}" cy="${yy}" r="4" fill="${color}" stroke="#090d13" stroke-width="2"/>`);
-        parts.push(`<text x="${xx+7}" y="${yy-8}" fill="${color}" font-size="9">${label}</text></g>`);
-      });
-    }
-
-    // Latest price.
-    const live=n(data.quote?.mid??data.quote?.price);
-    if(live!==null&&live>=min&&live<=max){
-      const yy=y(live);
-      parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e7bd55" stroke-width="1.4" stroke-dasharray="5 3"/>`);
-      parts.push(`<rect x="${W-R+4}" y="${yy-11}" width="${R-8}" height="22" rx="4" fill="#d1a84b"/>`);
-      parts.push(`<text x="${W-R+8}" y="${yy+4}" fill="#090a0d" font-size="11" font-weight="bold">${price(live)}</text>`);
-    }
-
-    parts.push(`<text x="${L}" y="20" fill="#a9a18f" font-size="10" letter-spacing="2">GOLDBOT-ZA / XAUUSD / 15M</text>`);
-    svg.innerHTML=parts.join("");
-
-    svg.querySelectorAll(".gb-annotation").forEach(el=>{
-      el.addEventListener("click",()=>{
-        inspect(el.dataset.title||"CHART ANNOTATION",el.dataset.detail||"");
-      });
-    });
-  }
-
-  function updateOverview(){
-    const s=data.smc||{},m=s.marketStructure||{},r=s.dealingRange||{},d=s.diagnostics||{};
-    const live=n(data.quote?.mid??data.quote?.price);
-    $("gb-smc-price").textContent=price(live);
-    $("gb-smc-bias").textContent=m.bias||"NEUTRAL";
-    $("gb-smc-event-bias").textContent=m.event_bias||"NEUTRAL";
-    $("gb-smc-range").textContent=price(r.low)+" – "+price(r.high);
-    $("gb-smc-zone").textContent=r.zone||"—";
-    $("gb-smc-candles").textContent=d.completed_15m_candles??"—";
-    $("gb-smc-swings").textContent=m.confirmed_swing_count??"—";
-    $("gb-smc-atr").textContent=price(d.atr);
-    $("gb-smc-sweeps").textContent=(d.sweep_count??0)+(d.session_sweep_count??0);
-    $("gb-smc-diagnostics").textContent=
-      `Snapshot ${data.snapshot_id||"—"} · ${d.structure_event_count??0} structure events · `+
-      `${d.fvg_count??0} FVGs · ${d.order_block_count??0} OBs · `+
-      `Latest completed candle age ${price(d.latest_candle_age_minutes)} minutes.`;
-    $("gb-smc-snapshot").textContent="SNAPSHOT · "+time(data.snapshot_timestamp);
-    $("gb-smc-chart-source").textContent="BIQUOTE · "+(data.smc?.mode||"15M SMC");
-    $("gb-smc-status").textContent="SNAPSHOT SYNCHRONIZED";
-  }
-
-  async function refresh(){
-    $("gb-smc-status").textContent="UPDATING MARKET";
-    try{
-      const res=await fetch(URL,{
-        method:"GET",
-        headers:{"apikey":KEY,"Accept":"application/json"},
-        cache:"no-store"
-      });
-      const result=await res.json();
-      if(!res.ok||!result.success)throw new Error(result.details||result.error||"Market data unavailable");
-      if(!result.smc||!Array.isArray(result.candles))throw new Error("Incomplete SMC chart response");
-      data=result;
-      updateOverview();
-      renderPanels();
-      draw();
-    }catch(e){
-      $("gb-smc-status").textContent="DATA UNAVAILABLE";
-      $("gb-smc-status").style.color="#ed6877";
-      $("gb-smc-diagnostics").textContent=e.message;
-    }
-  }
-
-  refresh();
-  setInterval(refresh,60000);
-})();
-</script>
-</section>
-
   // TJR-style session high/low levels. Uses each market's local clock so
   // London and New York daylight-saving changes are handled automatically.
   const tjrSessionLines = [];
@@ -2875,6 +2239,643 @@ function frameCard(title, tf) {
     setInterval(refresh, 60000);
     refreshSmc();
     setInterval(refreshSmc, 60000);
+    
+<section id="gb-smc-terminal">
+<style>
+#gb-smc-terminal {
+  --gold:#e7bd55;
+  --gold2:#a9873e;
+  --bg:#080a0e;
+  --panel:#10141b;
+  --panel2:#151a22;
+  --line:#292f39;
+  --muted:#89919d;
+  --green:#35c995;
+  --red:#ed6877;
+  --purple:#b58bfa;
+  --blue:#6d9eea;
+  background:var(--bg);
+  color:#f2f0e9;
+  border:1px solid #393321;
+  border-radius:17px;
+  padding:clamp(12px,2vw,24px);
+  margin:26px 0;
+  width:100%;
+  box-sizing:border-box;
+  font-family:Outfit,system-ui,sans-serif;
+  overflow:hidden;
+}
+#gb-smc-terminal * {box-sizing:border-box}
+#gb-smc-terminal .gb-brand {
+  display:flex;align-items:center;gap:12px;
+}
+#gb-smc-terminal .gb-mark {
+  width:43px;height:43px;display:grid;place-items:center;
+  border:1px solid var(--gold2);border-radius:10px;
+  color:var(--gold);font-family:Georgia,serif;
+  font-size:23px;font-weight:bold;
+}
+#gb-smc-terminal .gb-kicker {
+  color:var(--gold);font-size:10px;letter-spacing:2.5px;
+  text-transform:uppercase;font-weight:700;
+}
+#gb-smc-terminal .gb-title {
+  font-family:Georgia,serif;font-size:clamp(22px,3vw,31px);
+  letter-spacing:.2px;margin:3px 0 0;
+}
+#gb-smc-terminal .gb-sub {
+  color:var(--muted);font-size:11px;margin-top:5px;
+}
+#gb-smc-terminal .gb-top {
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:15px;padding-bottom:20px;
+  border-bottom:1px solid var(--line);
+}
+#gb-smc-terminal .gb-live {
+  display:flex;align-items:center;gap:8px;
+  border:1px solid #285340;background:#10251c;
+  color:#72d8a5;border-radius:30px;padding:8px 12px;
+  font-size:10px;letter-spacing:1px;
+}
+#gb-smc-terminal .gb-pulse {
+  width:7px;height:7px;border-radius:50%;
+  background:#45d795;box-shadow:0 0 9px #45d795;
+}
+#gb-smc-terminal .gb-overview {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:9px;margin:17px 0;
+}
+#gb-smc-terminal .gb-metric {
+  background:linear-gradient(145deg,#171c25,#0e1219);
+  border:1px solid var(--line);border-radius:10px;
+  padding:13px;min-width:0;
+}
+#gb-smc-terminal .gb-metric small {
+  color:var(--muted);font-size:9px;letter-spacing:1.1px;
+  display:block;margin-bottom:8px;
+}
+#gb-smc-terminal .gb-metric strong {
+  font-size:clamp(15px,2vw,21px);
+  overflow-wrap:anywhere;display:block;
+}
+#gb-smc-terminal .gb-gold {color:var(--gold)}
+#gb-smc-terminal .gb-green {color:var(--green)}
+#gb-smc-terminal .gb-red {color:var(--red)}
+#gb-smc-terminal .gb-toolbar {
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;margin:17px 0 11px;
+}
+#gb-smc-terminal .gb-toolbar-group {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+}
+#gb-smc-terminal button {
+  background:#171c25;border:1px solid #303743;color:#cbd0d9;
+  padding:9px 12px;border-radius:7px;font-size:10px;
+  letter-spacing:.3px;cursor:pointer;
+}
+#gb-smc-terminal button:hover,
+#gb-smc-terminal button.active {
+  color:var(--gold);border-color:var(--gold2);
+  background:#282315;
+}
+#gb-smc-terminal .gb-chart-shell {
+  border:1px solid #35302a;border-radius:12px;
+  background:#090d13;overflow:hidden;
+}
+#gb-smc-terminal .gb-chart-heading {
+  padding:14px 16px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,#171b22,#0d1117);
+}
+#gb-smc-terminal .gb-chart-heading strong {
+  color:#f1e8d1;font-size:12px;letter-spacing:1.3px;
+}
+#gb-smc-terminal .gb-chart-heading span {
+  color:var(--muted);font-size:10px;
+}
+#gb-smc-terminal .gb-chart-wrap {
+  position:relative;width:100%;min-height:390px;
+  background:#090d13;overflow:hidden;
+}
+#gb-smc-terminal #gb-smc-svg {
+  display:block;width:100%;height:auto;min-height:390px;
+  touch-action:pan-y;
+}
+#gb-smc-terminal .gb-inspector {
+  margin:12px 14px 14px;padding:12px 14px;
+  background:#151a23;border:1px solid #34313a;
+  border-left:3px solid var(--gold);border-radius:7px;
+  min-height:55px;
+}
+#gb-smc-terminal .gb-inspector strong {
+  color:var(--gold);font-size:11px;letter-spacing:.8px;
+}
+#gb-smc-terminal .gb-inspector p {
+  color:#c3c9d2;font-size:11px;line-height:1.6;margin:5px 0 0;
+}
+#gb-smc-terminal .gb-chart-foot {
+  padding:0 15px 13px;display:flex;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px;
+}
+#gb-smc-terminal .gb-section-title {
+  color:var(--gold);font-family:Georgia,serif;
+  font-size:17px;margin:24px 0 11px;
+}
+#gb-smc-terminal .gb-panels {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+#gb-smc-terminal .gb-panel {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:15px;min-width:0;
+}
+#gb-smc-terminal .gb-panel-head {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;margin-bottom:12px;
+}
+#gb-smc-terminal .gb-panel-head strong {
+  font-size:10px;letter-spacing:1.2px;color:#eee8dc;
+}
+#gb-smc-terminal .gb-count {
+  font-size:9px;color:var(--gold);border:1px solid #51452d;
+  border-radius:20px;padding:4px 7px;
+}
+#gb-smc-terminal .gb-list {
+  display:flex;flex-direction:column;gap:7px;
+  max-height:300px;overflow:auto;
+}
+#gb-smc-terminal .gb-entry {
+  padding:10px;background:var(--panel2);
+  border:1px solid #272e38;border-left:3px solid var(--gold2);
+  border-radius:6px;font-size:11px;line-height:1.55;
+  cursor:pointer;
+}
+#gb-smc-terminal .gb-entry.bull {border-left-color:var(--green)}
+#gb-smc-terminal .gb-entry.bear {border-left-color:var(--red)}
+#gb-smc-terminal .gb-entry.neutral {border-left-color:var(--purple)}
+#gb-smc-terminal .gb-entry b {color:#f2eee5}
+#gb-smc-terminal .gb-entry small {
+  display:block;color:var(--muted);font-size:9px;margin-top:4px;
+}
+#gb-smc-terminal .gb-empty {
+  color:var(--muted);font-size:11px;padding:12px 4px;
+}
+#gb-smc-terminal .gb-diagnostics {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+#gb-smc-terminal .gb-diagnostic {
+  background:#151a22;padding:11px;border-radius:7px;
+  border:1px solid var(--line);
+}
+#gb-smc-terminal .gb-diagnostic small {
+  color:var(--muted);font-size:9px;display:block;margin-bottom:6px;
+}
+#gb-smc-terminal .gb-diagnostic b {font-size:15px;color:#eee5d2}
+#gb-smc-terminal .gb-error {
+  color:#ff8994;background:#26171b;border:1px solid #64333b;
+  padding:12px;border-radius:8px;font-size:11px;
+}
+#gb-smc-terminal .gb-footer {
+  border-top:1px solid var(--line);margin-top:22px;padding-top:13px;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  color:#747d8b;font-size:9px;letter-spacing:.6px;
+}
+@media(max-width:800px) {
+  #gb-smc-terminal .gb-overview {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gb-smc-terminal .gb-overview .gb-metric:first-child {grid-column:span 2}
+}
+@media(max-width:540px) {
+  #gb-smc-terminal .gb-panels {grid-template-columns:1fr}
+  #gb-smc-terminal .gb-diagnostics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gb-smc-terminal .gb-chart-wrap {min-height:350px}
+  #gb-smc-terminal #gb-smc-svg {min-height:350px}
+}
+</style>
+
+<div class="gb-top">
+  <div class="gb-brand">
+    <div class="gb-mark">G</div>
+    <div>
+      <div class="gb-kicker">STACKS CO. · GOLD INTELLIGENCE</div>
+      <div class="gb-title">GoldBot-ZA</div>
+      <div class="gb-sub">Institutional Market Structure Terminal</div>
+    </div>
+  </div>
+  <div class="gb-live"><i class="gb-pulse"></i><span id="gb-smc-status">CONNECTING TO MARKET</span></div>
+</div>
+
+<div class="gb-overview">
+  <div class="gb-metric">
+    <small>XAU/USD · LIVE SNAPSHOT PRICE</small>
+    <strong class="gb-gold" id="gb-smc-price">—</strong>
+  </div>
+  <div class="gb-metric">
+    <small>15M STRUCTURE</small>
+    <strong id="gb-smc-bias">—</strong>
+  </div>
+  <div class="gb-metric">
+    <small>EVENT BIAS</small>
+    <strong id="gb-smc-event-bias">—</strong>
+  </div>
+  <div class="gb-metric">
+    <small>DEALING RANGE</small>
+    <strong id="gb-smc-range">—</strong>
+  </div>
+  <div class="gb-metric">
+    <small>PRICE LOCATION</small>
+    <strong id="gb-smc-zone">—</strong>
+  </div>
+</div>
+
+<div class="gb-toolbar">
+  <div class="gb-toolbar-group">
+    <button id="gb-smc-zoom-out">−</button>
+    <button id="gb-smc-zoom-in">+</button>
+    <button id="gb-smc-reset" class="active">RESET VIEW</button>
+  </div>
+  <div class="gb-toolbar-group" id="gb-smc-layers">
+    <button class="active" data-layer="fvg">FVG</button>
+    <button class="active" data-layer="ob">OB</button>
+    <button class="active" data-layer="liq">LIQUIDITY</button>
+    <button class="active" data-layer="bos">BOS</button>
+    <button class="active" data-layer="choch">CHoCH / MSS</button>
+    <button class="active" data-layer="swings">SWINGS</button>
+  </div>
+</div>
+
+<div class="gb-chart-shell">
+  <div class="gb-chart-heading">
+    <strong>01 / XAUUSD · 15 MINUTE STRUCTURE</strong>
+    <span id="gb-smc-snapshot">AWAITING SYNCHRONIZED SNAPSHOT</span>
+  </div>
+  <div class="gb-chart-wrap">
+    <svg id="gb-smc-svg" viewBox="0 0 1400 690" role="img" aria-label="GoldBot 15 minute candlestick chart with smart money structure"></svg>
+  </div>
+  <div class="gb-inspector" id="gb-smc-inspector">
+    <strong>MARKET INTELLIGENCE</strong>
+    <p>Select a chart annotation or structure event to inspect its details.</p>
+  </div>
+  <div class="gb-chart-foot">
+    <span>15M · COMPLETED CANDLES · UTC+2 DISPLAY</span>
+    <span id="gb-smc-chart-source">BIQUOTE DATA</span>
+  </div>
+</div>
+
+<div class="gb-section-title">02 / Structure Intelligence</div>
+<div class="gb-panels">
+  <div class="gb-panel">
+    <div class="gb-panel-head"><strong>FAIR VALUE GAPS</strong><span class="gb-count" id="gb-smc-fvg-count">0 ZONES</span></div>
+    <div class="gb-list" id="gb-smc-fvgs"></div>
+  </div>
+  <div class="gb-panel">
+    <div class="gb-panel-head"><strong>ORDER BLOCKS</strong><span class="gb-count" id="gb-smc-ob-count">0 ZONES</span></div>
+    <div class="gb-list" id="gb-smc-obs"></div>
+  </div>
+  <div class="gb-panel">
+    <div class="gb-panel-head"><strong>LIQUIDITY INTELLIGENCE</strong><span class="gb-count" id="gb-smc-liq-count">0 LEVELS</span></div>
+    <div class="gb-list" id="gb-smc-liquidity"></div>
+  </div>
+  <div class="gb-panel">
+    <div class="gb-panel-head"><strong>STRUCTURE BREAKS & SHIFTS</strong><span class="gb-count" id="gb-smc-event-count">0 EVENTS</span></div>
+    <div class="gb-list" id="gb-smc-events"></div>
+  </div>
+</div>
+
+<div class="gb-section-title">03 / Market Diagnostics</div>
+<div class="gb-panel">
+  <div class="gb-diagnostics">
+    <div class="gb-diagnostic"><small>COMPLETED CANDLES</small><b id="gb-smc-candles">—</b></div>
+    <div class="gb-diagnostic"><small>CONFIRMED SWINGS</small><b id="gb-smc-swings">—</b></div>
+    <div class="gb-diagnostic"><small>15M ATR</small><b id="gb-smc-atr">—</b></div>
+    <div class="gb-diagnostic"><small>LIQUIDITY SWEEPS</small><b id="gb-smc-sweeps">—</b></div>
+  </div>
+  <p class="gb-sub" id="gb-smc-diagnostics">Waiting for synchronized market data.</p>
+</div>
+
+<div class="gb-footer">
+  <span>GOLDBOT-ZA · STACKS CO.</span>
+  <span>MARKET STRUCTURE ANALYSIS · NOT AN EXECUTION INSTRUCTION</span>
+</div>
+
+<script>
+(() => {
+  const root=document.getElementById("gb-smc-terminal");
+  if(!root || root.dataset.initialized==="1")return;
+  root.dataset.initialized="1";
+
+  const URL="https://ayfdcfvyeqbjslumfgxf.supabase.co/functions/v1/gold-smc-chart-data";
+  const KEY="sb_publishable_t45Mz6GdYDnu05OlIvqJAg_4g2aooQ2";
+  const $=id=>root.querySelector("#"+id);
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const n=v=>Number.isFinite(Number(v))?Number(v):null;
+  const price=v=>n(v)===null?"—":Number(v).toFixed(2);
+  const time=v=>v?new Date(v).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"Time unavailable";
+
+  let data=null;
+  let visible={fvg:true,ob:true,liq:true,bos:true,choch:true,swings:true};
+  let candleWindow=85;
+  let offset=0;
+
+  function inspect(title,detail) {
+    $("gb-smc-inspector").innerHTML=
+      `<strong>${esc(title)}</strong><p>${esc(detail)}</p>`;
+  }
+
+  root.querySelectorAll("[data-layer]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const k=b.dataset.layer;
+      visible[k]=!visible[k];
+      b.classList.toggle("active",visible[k]);
+      if(data)draw();
+    });
+  });
+
+  $("gb-smc-zoom-in").onclick=()=>{candleWindow=Math.max(25,candleWindow-10);offset=0;if(data)draw();};
+  $("gb-smc-zoom-out").onclick=()=>{candleWindow=Math.min(150,candleWindow+10);offset=0;if(data)draw();};
+  $("gb-smc-reset").onclick=()=>{candleWindow=85;offset=0;if(data)draw();};
+
+  function addEntry(container,title,detail,when,cls,callback) {
+    const el=document.createElement("div");
+    el.className="gb-entry "+(cls||"");
+    const b=document.createElement("b");b.textContent=title;
+    const d=document.createElement("div");d.textContent=detail;
+    const small=document.createElement("small");small.textContent=when||"";
+    el.append(b,d,small);
+    if(callback)el.addEventListener("click",callback);
+    container.appendChild(el);
+  }
+
+  function renderPanels() {
+    const s=data.smc||{};
+    const liq=s.liquidity||{};
+    const events=s.structureEvents?.recent||[];
+    const fvgs=s.fairValueGaps||[];
+    const obs=s.orderBlocks||[];
+
+    const f=$("gb-smc-fvgs");f.innerHTML="";
+    fvgs.slice().reverse().forEach(z=>{
+      addEntry(f,z.type,
+        `${price(z.low)} – ${price(z.high)} · Mid ${price(z.midpoint)} · ${z.mitigated?"Mitigated":"Unmitigated"}`,
+        time(z.formed_at),z.type.includes("BULLISH")?"bull":"bear",
+        ()=>inspect(z.type,`Zone ${price(z.low)} to ${price(z.high)}. Midpoint ${price(z.midpoint)}. ${z.mitigated?"The midpoint has been crossed by subsequent price action.":"No midpoint mitigation detected."} Formed ${time(z.formed_at)}.`));
+    });
+    if(!fvgs.length)f.innerHTML='<div class="gb-empty">No qualifying fair value gaps detected.</div>';
+
+    const o=$("gb-smc-obs");o.innerHTML="";
+    obs.slice().reverse().forEach(z=>{
+      addEntry(o,z.type,
+        `${price(z.low)} – ${price(z.high)} · Mid ${price(z.midpoint)} · ${z.invalidated?"Invalidated":"Not invalidated"}`,
+        time(z.time),z.type.includes("BULLISH")?"bull":"bear",
+        ()=>inspect(z.type,`Order block range ${price(z.low)} to ${price(z.high)}. ${z.invalidated?"Invalidated by a later close through the block.":"No invalidation detected."} Associated structure event: ${z.event_type}.`));
+    });
+    if(!obs.length)o.innerHTML='<div class="gb-empty">No qualifying order blocks detected.</div>';
+
+    const l=$("gb-smc-liquidity");l.innerHTML="";
+    const pools=[...(liq.equal_high_pools||[]),...(liq.equal_low_pools||[])];
+    pools.slice().reverse().forEach(z=>addEntry(l,z.type,
+      `Liquidity level ${price(z.level)}`,time(z.second_time),"neutral",
+      ()=>inspect(z.type,`Equal liquidity level at ${price(z.level)}. First swing: ${time(z.first_time)}. Second swing: ${time(z.second_time)}.`)));
+    (liq.session_levels||[]).slice().reverse().forEach(z=>addEntry(l,z.session+" SESSION RANGE",
+      `High ${price(z.high)} · Low ${price(z.low)}`,z.session_date,"neutral",
+      ()=>inspect(z.session+" SESSION",`Completed session range. High ${price(z.high)}. Low ${price(z.low)}. Date ${z.session_date}.`)));
+    (liq.sweeps||[]).slice().reverse().forEach(z=>addEntry(l,z.type,
+      `Level ${price(z.level)} · Wick ${price(z.wick)}`,time(z.time),"bear",
+      ()=>inspect(z.type,`Liquidity level ${price(z.level)} was penetrated to ${price(z.wick)}, then price closed back beyond the level. Source: ${z.source||"swing liquidity"}.`)));
+    if(!l.children.length)l.innerHTML='<div class="gb-empty">No qualifying liquidity levels or sweeps detected.</div>';
+
+    const e=$("gb-smc-events");e.innerHTML="";
+    events.slice().reverse().forEach(z=>{
+      const bullish=z.type.includes("BULLISH");
+      const choch=z.type.includes("CHOCH");
+      const mss=choch&&z.displacement_valid;
+      const label=mss?"MSS":z.type.replace("BULLISH_","").replace("BEARISH_","");
+      addEntry(e,label,
+        `Break ${price(z.level)} · Displacement ${z.displacement_valid?"Confirmed":"Not confirmed"} · Body ${price(z.body_atr)} ATR`,
+        time(z.time),bullish?"bull":"bear",
+        ()=>inspect(label,`${z.type}. Broken swing level ${price(z.level)}. Body displacement ${price(z.body_atr)} ATR. Range displacement ${price(z.range_atr)} ATR. ${z.displacement_valid?"Displacement confirmation passed.":"Displacement confirmation did not pass."}`));
+    });
+    if(!events.length)e.innerHTML='<div class="gb-empty">No recent confirmed structure breaks.</div>';
+
+    $("gb-smc-fvg-count").textContent=fvgs.length+" ZONES";
+    $("gb-smc-ob-count").textContent=obs.length+" ZONES";
+    $("gb-smc-liq-count").textContent=(pools.length+(liq.session_levels||[]).length+(liq.sweeps||[]).length)+" LEVELS";
+    $("gb-smc-event-count").textContent=events.length+" EVENTS";
+  }
+
+  function draw() {
+    const svg=$("gb-smc-svg");
+    const candles=data.candles||[];
+    const s=data.smc||{};
+    const m=s.marketStructure||{};
+    const liq=s.liquidity||{};
+    const W=1400,H=690,L=76,R=100,T=42,B=48;
+    const plotW=W-L-R,plotH=H-T-B;
+    const visibleCandles=candles.slice(-Math.max(1,candleWindow-offset),candles.length-offset);
+    if(visibleCandles.length<5)return;
+
+    const startTime=Date.parse(visibleCandles[0].openTime);
+    const endTime=Date.parse(visibleCandles.at(-1).openTime)+900000;
+    const count=visibleCandles.length;
+    const step=plotW/count;
+    const x=i=>L+(i+.5)*step;
+    const yValues=visibleCandles.flatMap(b=>[+b.high,+b.low]);
+
+    const zones=[
+      ...(s.fairValueGaps||[]).filter(z=>!z.mitigated),
+      ...(s.orderBlocks||[]).filter(z=>!z.invalidated)
+    ];
+    zones.forEach(z=>yValues.push(+z.high,+z.low));
+    if(visible.liq){
+      [...(liq.equal_high_pools||[]),...(liq.equal_low_pools||[])].forEach(z=>yValues.push(+z.level));
+      (liq.session_levels||[]).forEach(z=>yValues.push(+z.high,+z.low));
+    }
+    const hi=Math.max(...yValues),lo=Math.min(...yValues);
+    const pad=(hi-lo)*.08||1;
+    const max=hi+pad,min=lo-pad;
+    const y=p=>T+(max-p)/(max-min)*plotH;
+    const parts=[];
+    const escAttr=esc;
+
+    parts.push(`<rect width="${W}" height="${H}" fill="#090d13"/>`);
+
+    // Premium / discount dealing range background.
+    const range=s.dealingRange||{};
+    if(n(range.high)!==null&&n(range.low)!==null&&range.high>range.low){
+      const eq=y((range.high+range.low)/2);
+      parts.push(`<rect x="${L}" y="${T}" width="${plotW}" height="${eq-T}" fill="#8b3e49" opacity=".055"/>`);
+      parts.push(`<rect x="${L}" y="${eq}" width="${plotW}" height="${T+plotH-eq}" fill="#26785d" opacity=".055"/>`);
+      parts.push(`<line x1="${L}" x2="${W-R}" y1="${eq}" y2="${eq}" stroke="#d4b66c" stroke-dasharray="5 6" opacity=".75"/>`);
+      parts.push(`<text x="${L+9}" y="${T+16}" fill="#bd7880" font-size="10" letter-spacing="2">PREMIUM</text>`);
+      parts.push(`<text x="${L+9}" y="${T+plotH-8}" fill="#54a98b" font-size="10" letter-spacing="2">DISCOUNT</text>`);
+      parts.push(`<text x="${W-R-6}" y="${eq-7}" text-anchor="end" fill="#d4b66c" font-size="10">EQUILIBRIUM</text>`);
+    }
+
+    // Price grid and scale.
+    for(let i=0;i<=8;i++){
+      const yy=T+i*plotH/8;
+      const p=max-i*(max-min)/8;
+      parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#242b35" stroke-width="1"/>`);
+      parts.push(`<text x="${W-R+10}" y="${yy+4}" fill="#8c96a4" font-size="12">${price(p)}</text>`);
+    }
+
+    // Zone rendering.
+    function zone(z,color,label,kind) {
+      const formed=Date.parse(z.formed_at||z.time);
+      const ix=visibleCandles.findIndex(b=>Date.parse(b.openTime)>=formed);
+      if(ix<0)return;
+      const xx=L+ix*step;
+      const yy=y(Math.max(+z.high,+z.low));
+      const bottom=y(Math.min(+z.high,+z.low));
+      const width=W-R-xx;
+      const id=escAttr(`${label} · ${price(z.low)}–${price(z.high)}`);
+      parts.push(`<g class="gb-annotation" data-title="${id}" data-detail="${escAttr(label+" zone "+price(z.low)+" to "+price(z.high)+". Formed "+time(z.formed_at||z.time)+".")}">`);
+      parts.push(`<rect x="${xx}" y="${yy}" width="${Math.max(0,width)}" height="${Math.max(2,bottom-yy)}" fill="${color}" opacity=".12" stroke="${color}" stroke-width="1" stroke-dasharray="5 4"/>`);
+      parts.push(`<text x="${xx+5}" y="${Math.max(T+12,yy+12)}" fill="${color}" font-size="10" font-weight="bold">${label}</text></g>`);
+    }
+    if(visible.fvg)(s.fairValueGaps||[]).filter(z=>!z.mitigated).slice(-20).forEach(z=>zone(z,z.type.includes("BULLISH")?"#d7b35e":"#c78e4e","FVG"));
+    if(visible.ob)(s.orderBlocks||[]).filter(z=>!z.invalidated).slice(-20).forEach(z=>zone(z,z.type.includes("BULLISH")?"#4c94d8":"#9272c9","OB"));
+
+    // Liquidity lines.
+    if(visible.liq){
+      const levels=[
+        ...(liq.equal_high_pools||[]).map(z=>({level:+z.level,label:"BSL · EQH",color:"#b58bfa",detail:z})),
+        ...(liq.equal_low_pools||[]).map(z=>({level:+z.level,label:"SSL · EQL",color:"#b58bfa",detail:z})),
+        ...(liq.session_levels||[]).slice(-8).flatMap(z=>[
+          {level:+z.high,label:z.session+" HIGH",color:"#8b75bc",detail:z},
+          {level:+z.low,label:z.session+" LOW",color:"#8b75bc",detail:z}
+        ])
+      ];
+      levels.forEach(z=>{
+        const yy=y(z.level);
+        parts.push(`<g class="gb-annotation" data-title="${escAttr(z.label)}" data-detail="${escAttr("Liquidity level "+price(z.level)+". "+JSON.stringify(z.detail))}">`);
+        parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${z.color}" stroke-width="1.2" stroke-dasharray="3 6" opacity=".85"/>`);
+        parts.push(`<text x="${L+6}" y="${yy-5}" fill="${z.color}" font-size="9">${escAttr(z.label)}</text></g>`);
+      });
+    }
+
+    // Candlesticks.
+    visibleCandles.forEach((b,i)=>{
+      const xx=x(i),up=+b.close>=+b.open;
+      const color=up?"#35c995":"#ed6877";
+      const top=y(Math.max(+b.open,+b.close));
+      const bottom=y(Math.min(+b.open,+b.close));
+      const body=Math.max(2,bottom-top);
+      const w=Math.max(3,step*.55);
+      parts.push(`<line x1="${xx}" x2="${xx}" y1="${y(+b.high)}" y2="${y(+b.low)}" stroke="${color}" stroke-width="1.5"/>`);
+      parts.push(`<rect x="${xx-w/2}" y="${top}" width="${w}" height="${body}" fill="${color}" rx="1"/>`);
+      if(i%Math.max(1,Math.floor(count/9))===0){
+        const label=new Date(b.openTime).toLocaleTimeString("en-ZA",{timeZone:"Africa/Johannesburg",hour:"2-digit",minute:"2-digit"});
+        parts.push(`<text x="${xx}" y="${H-19}" fill="#89919d" text-anchor="middle" font-size="10">${label}</text>`);
+      }
+    });
+
+    // BOS, CHoCH and MSS annotations.
+    const events=s.structureEvents?.recent||[];
+    if(visible.bos||visible.choch){
+      events.slice(-35).forEach(ev=>{
+        const choch=ev.type.includes("CHOCH");
+        if(choch&&!visible.choch)return;
+        if(!choch&&!visible.bos)return;
+        const i=visibleCandles.findIndex(b=>b.openTime===ev.time);
+        if(i<0)return;
+        const bullish=ev.type.includes("BULLISH");
+        const mss=choch&&ev.displacement_valid;
+        const label=mss?"MSS":choch?"CHoCH":"BOS";
+        const color=bullish?"#35c995":"#ed6877";
+        const yy=y(+ev.level);
+        const xx=x(i);
+        parts.push(`<g class="gb-annotation" data-title="${label}" data-detail="${escAttr(ev.type+". Broken level "+price(ev.level)+". Displacement "+(ev.displacement_valid?"confirmed":"not confirmed")+". Candle "+time(ev.time))}">`);
+        parts.push(`<line x1="${xx}" x2="${Math.min(W-R,xx+step*5)}" y1="${yy}" y2="${yy}" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 3"/>`);
+        parts.push(`<rect x="${xx-3}" y="${yy-17}" width="${label.length*8+14}" height="17" rx="3" fill="#171c25" stroke="${color}"/>`);
+        parts.push(`<text x="${xx+4}" y="${yy-5}" fill="${color}" font-size="10" font-weight="bold">${label}</text></g>`);
+      });
+    }
+
+    // Confirmed swing points.
+    if(visible.swings){
+      [m.lastSwingHigh,m.lastSwingLow].forEach((sw,i)=>{
+        if(!sw)return;
+        const ix=visibleCandles.findIndex(b=>b.openTime===sw.time);
+        if(ix<0)return;
+        const xx=x(ix),yy=y(+sw.price);
+        const label=i?"SWING LOW":"SWING HIGH";
+        const color=i?"#35c995":"#ed6877";
+        parts.push(`<g class="gb-annotation" data-title="${label}" data-detail="${label} at ${price(sw.price)}. Confirmed swing candle ${time(sw.time)}.">`);
+        parts.push(`<circle cx="${xx}" cy="${yy}" r="4" fill="${color}" stroke="#090d13" stroke-width="2"/>`);
+        parts.push(`<text x="${xx+7}" y="${yy-8}" fill="${color}" font-size="9">${label}</text></g>`);
+      });
+    }
+
+    // Latest price.
+    const live=n(data.quote?.mid??data.quote?.price);
+    if(live!==null&&live>=min&&live<=max){
+      const yy=y(live);
+      parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e7bd55" stroke-width="1.4" stroke-dasharray="5 3"/>`);
+      parts.push(`<rect x="${W-R+4}" y="${yy-11}" width="${R-8}" height="22" rx="4" fill="#d1a84b"/>`);
+      parts.push(`<text x="${W-R+8}" y="${yy+4}" fill="#090a0d" font-size="11" font-weight="bold">${price(live)}</text>`);
+    }
+
+    parts.push(`<text x="${L}" y="20" fill="#a9a18f" font-size="10" letter-spacing="2">GOLDBOT-ZA / XAUUSD / 15M</text>`);
+    svg.innerHTML=parts.join("");
+
+    svg.querySelectorAll(".gb-annotation").forEach(el=>{
+      el.addEventListener("click",()=>{
+        inspect(el.dataset.title||"CHART ANNOTATION",el.dataset.detail||"");
+      });
+    });
+  }
+
+  function updateOverview(){
+    const s=data.smc||{},m=s.marketStructure||{},r=s.dealingRange||{},d=s.diagnostics||{};
+    const live=n(data.quote?.mid??data.quote?.price);
+    $("gb-smc-price").textContent=price(live);
+    $("gb-smc-bias").textContent=m.bias||"NEUTRAL";
+    $("gb-smc-event-bias").textContent=m.event_bias||"NEUTRAL";
+    $("gb-smc-range").textContent=price(r.low)+" – "+price(r.high);
+    $("gb-smc-zone").textContent=r.zone||"—";
+    $("gb-smc-candles").textContent=d.completed_15m_candles??"—";
+    $("gb-smc-swings").textContent=m.confirmed_swing_count??"—";
+    $("gb-smc-atr").textContent=price(d.atr);
+    $("gb-smc-sweeps").textContent=(d.sweep_count??0)+(d.session_sweep_count??0);
+    $("gb-smc-diagnostics").textContent=
+      `Snapshot ${data.snapshot_id||"—"} · ${d.structure_event_count??0} structure events · `+
+      `${d.fvg_count??0} FVGs · ${d.order_block_count??0} OBs · `+
+      `Latest completed candle age ${price(d.latest_candle_age_minutes)} minutes.`;
+    $("gb-smc-snapshot").textContent="SNAPSHOT · "+time(data.snapshot_timestamp);
+    $("gb-smc-chart-source").textContent="BIQUOTE · "+(data.smc?.mode||"15M SMC");
+    $("gb-smc-status").textContent="SNAPSHOT SYNCHRONIZED";
+  }
+
+  async function refresh(){
+    $("gb-smc-status").textContent="UPDATING MARKET";
+    try{
+      const res=await fetch(URL,{
+        method:"GET",
+        headers:{"apikey":KEY,"Accept":"application/json"},
+        cache:"no-store"
+      });
+      const result=await res.json();
+      if(!res.ok||!result.success)throw new Error(result.details||result.error||"Market data unavailable");
+      if(!result.smc||!Array.isArray(result.candles))throw new Error("Incomplete SMC chart response");
+      data=result;
+      updateOverview();
+      renderPanels();
+      draw();
+    }catch(e){
+      $("gb-smc-status").textContent="DATA UNAVAILABLE";
+      $("gb-smc-status").style.color="#ed6877";
+      $("gb-smc-diagnostics").textContent=e.message;
+    }
+  }
+
+  refresh();
+  setInterval(refresh,60000);
+})();
+</script>
+</section>
+
   </script>
 </body>
   </html>
