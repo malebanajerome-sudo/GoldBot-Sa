@@ -2239,6 +2239,422 @@ function frameCard(title, tf) {
     setInterval(refresh, 60000);
     refreshSmc();
     setInterval(refreshSmc, 60000);
+    
+<!-- GOLD BOT-ZA: BIQUOTE CHARTS + JOURNAL P/L MODULE -->
+<section id="gb-chart-module">
+  <style>
+    #gb-chart-module {
+      --gb-gold:#e7bd55;--gb-bg:#090b10;--gb-panel:#141821;
+      --gb-muted:#9299a8;--gb-green:#36d399;--gb-red:#ff6878;
+      margin:28px 0;padding:18px;border:1px solid #292e39;
+      border-radius:18px;background:var(--gb-panel);color:#f6f7fb;
+      font-family:system-ui,-apple-system,sans-serif;
+    }
+    #gb-chart-module *{box-sizing:border-box}
+    #gb-chart-module h2{font-size:19px;margin:0 0 7px}
+    #gb-chart-module h3{font-size:14px;margin:0}
+    #gb-chart-module .gb-muted{color:var(--gb-muted);font-size:12px;line-height:1.6}
+    #gb-chart-module .gb-gold{color:var(--gb-gold)}
+    #gb-chart-module .gb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+    #gb-chart-module .gb-stat{padding:13px;border:1px solid #292e39;border-radius:12px;background:#0d1118;min-width:0}
+    #gb-chart-module .gb-stat strong{display:block;font-size:21px;margin-top:7px;overflow-wrap:anywhere}
+    #gb-chart-module .gb-chart-card{margin-top:15px;padding:13px;border:1px solid #292e39;border-radius:13px;background:#0d1118}
+    #gb-chart-module .gb-chart-wrap{height:230px;width:100%;margin-top:12px}
+    #gb-chart-module canvas{display:block;width:100%;height:100%}
+    #gb-chart-module .gb-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    #gb-chart-module select,#gb-chart-module button{
+      padding:9px 11px;border:1px solid #51452b;border-radius:9px;
+      background:#211d14;color:var(--gb-gold);font-weight:750
+    }
+    #gb-chart-module .gb-status{margin-top:12px;font-size:12px;color:var(--gb-muted)}
+    #gb-chart-module .gb-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--gb-muted)}
+    #gb-chart-module .gb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+    #gb-chart-module .gb-trade{padding:12px 0;border-bottom:1px solid #292e39;font-size:12px;line-height:1.8}
+    #gb-chart-module .gb-trade:last-child{border-bottom:0}
+    @media(max-width:420px){
+      #gb-chart-module{padding:13px}
+      #gb-chart-module .gb-stat strong{font-size:18px}
+      #gb-chart-module .gb-chart-wrap{height:200px}
+    }
+  </style>
+
+  <div class="gb-row">
+    <div>
+      <div class="gb-muted gb-gold">STACKS CO. · MARKET VISUALS</div>
+      <h2>Gold charts & trade P/L</h2>
+      <div class="gb-muted">Synchronized BiQuote market snapshot</div>
+    </div>
+    <button id="gb-refresh" type="button">Refresh</button>
+  </div>
+
+  <div class="gb-grid">
+    <div class="gb-stat">
+      <div class="gb-muted">LIVE XAU/USD</div>
+      <strong id="gb-price" class="gb-gold">—</strong>
+    </div>
+    <div class="gb-stat">
+      <div class="gb-muted">USD/ZAR</div>
+      <strong id="gb-fx">—</strong>
+    </div>
+    <div class="gb-stat">
+      <div class="gb-muted">EST. FLOATING P/L</div>
+      <strong id="gb-floating">—</strong>
+    </div>
+    <div class="gb-stat">
+      <div class="gb-muted">EST. REALISED P/L</div>
+      <strong id="gb-realised">—</strong>
+    </div>
+  </div>
+
+  <div class="gb-row">
+    <div>
+      <h3>Position calculator</h3>
+      <div class="gb-muted">Estimated gross P/L in South African rand</div>
+    </div>
+    <select id="gb-lot-size" aria-label="Lot size">
+      <option value="0.01">0.01 lot</option>
+      <option value="0.02">0.02 lot</option>
+    </select>
+  </div>
+
+  <div class="gb-chart-card">
+    <div class="gb-row">
+      <h3>1-minute chart</h3>
+      <span class="gb-muted" id="gb-time-1m">Waiting for data</span>
+    </div>
+    <div class="gb-chart-wrap"><canvas id="gb-canvas-1m"></canvas></div>
+    <div class="gb-legend">
+      <span><i class="gb-dot" style="background:#36d399"></i>Bullish</span>
+      <span><i class="gb-dot" style="background:#ff6878"></i>Bearish</span>
+      <span><i class="gb-dot" style="background:#e7bd55"></i>Entry</span>
+    </div>
+  </div>
+
+  <div class="gb-chart-card">
+    <div class="gb-row">
+      <h3>5-minute chart</h3>
+      <span class="gb-muted" id="gb-time-5m">Waiting for data</span>
+    </div>
+    <div class="gb-chart-wrap"><canvas id="gb-canvas-5m"></canvas></div>
+    <div class="gb-legend">
+      <span><i class="gb-dot" style="background:#36d399"></i>Bullish</span>
+      <span><i class="gb-dot" style="background:#ff6878"></i>Bearish</span>
+      <span><i class="gb-dot" style="background:#e7bd55"></i>Entry</span>
+    </div>
+  </div>
+
+  <div class="gb-chart-card">
+    <div class="gb-row">
+      <h3>Journal positions</h3>
+      <span class="gb-muted" id="gb-open-count">—</span>
+    </div>
+    <div id="gb-positions" class="gb-muted" style="margin-top:10px">
+      Loading journal positions...
+    </div>
+  </div>
+
+  <div class="gb-status" id="gb-status">Connecting to market data...</div>
+  <p class="gb-muted">
+    P/L figures are estimates, not confirmed MT5 account balances or broker fills.
+    Uses a 100 oz per standard lot assumption. Gross estimates exclude spread,
+    commission, swap and slippage. Journal entries are signal records unless
+    separately confirmed by your broker.
+  </p>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const API_URL = "https://ayfdcfvyeqbjslumfgxf.supabase.co";
+  const API_KEY = "sb_publishable_t45Mz6GdYDnu05OlIvqJAg_4g2aooQ2";
+
+  const root = document.getElementById("gb-chart-module");
+  if (!root || root.dataset.initialized === "yes") return;
+  root.dataset.initialized = "yes";
+
+  const el = id => root.querySelector("#" + id);
+  const money = n => Number.isFinite(n)
+    ? "R" + n.toLocaleString("en-ZA", {minimumFractionDigits:2,maximumFractionDigits:2})
+    : "—";
+  const priceFmt = n => Number.isFinite(n)
+    ? n.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2})
+    : "—";
+
+  let market = null;
+  let journal = [];
+  let usdZar = null;
+  let currentPrice = null;
+  let busy = false;
+
+  async function getJson(path) {
+    const response = await fetch(API_URL + "/functions/v1/" + path, {
+      method: "GET",
+      headers: {
+        "apikey": API_KEY
+      },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Request failed (" + response.status + ")");
+    return response.json();
+  }
+
+  function getCurrentPrice(quote) {
+    if (!quote) return null;
+    const bid = Number(quote.bid);
+    const ask = Number(quote.ask);
+    const direct = Number(quote.mid ?? quote.price ?? quote.last ?? quote.close);
+    if (Number.isFinite(bid) && Number.isFinite(ask) && bid > 0 && ask > 0) {
+      return (bid + ask) / 2;
+    }
+    return Number.isFinite(direct) && direct > 0 ? direct : null;
+  }
+
+  function tradeProfit(trade, exitPrice, lotSize) {
+    const entry = Number(trade.entry);
+    if (!Number.isFinite(entry) || !Number.isFinite(exitPrice)) return null;
+    const direction = String(trade.direction || "").toUpperCase();
+    const move = direction === "BUY" ? exitPrice - entry
+      : direction === "SELL" ? entry - exitPrice : NaN;
+    if (!Number.isFinite(move)) return null;
+    return move * 100 * lotSize * usdZar;
+  }
+
+  function openTrades() {
+    return journal.filter(t =>
+      String(t.status || "").toUpperCase() === "OPEN"
+    );
+  }
+
+  function closedTrades() {
+    return journal.filter(t => {
+      const status = String(t.status || "").toUpperCase();
+      return status === "CLOSED" && Number.isFinite(Number(t.exit_price));
+    });
+  }
+
+  function renderPnl() {
+    const lot = Number(el("gb-lot-size").value);
+    const open = openTrades();
+    const closed = closedTrades();
+
+    const floating = open.reduce((sum, trade) => {
+      const p = tradeProfit(trade, currentPrice, lot);
+      return sum + (p ?? 0);
+    }, 0);
+
+    const realised = closed.reduce((sum, trade) => {
+      const p = tradeProfit(trade, Number(trade.exit_price), lot);
+      return sum + (p ?? 0);
+    }, 0);
+
+    el("gb-floating").textContent =
+      usdZar && currentPrice !== null ? money(floating) : "—";
+    el("gb-realised").textContent =
+      usdZar ? money(realised) : "—";
+
+    el("gb-floating").style.color = floating >= 0 ? "#36d399" : "#ff6878";
+    el("gb-realised").style.color = realised >= 0 ? "#36d399" : "#ff6878";
+
+    el("gb-open-count").textContent = open.length + " open · " + closed.length + " closed";
+
+    if (!journal.length) {
+      el("gb-positions").textContent = "No journal records returned.";
+      return;
+    }
+
+    el("gb-positions").innerHTML = journal.slice(0, 12).map(t => {
+      const direction = String(t.direction || "UNKNOWN").toUpperCase();
+      const status = String(t.status || t.outcome || "UNKNOWN").toUpperCase();
+      const entry = Number(t.entry);
+      const sl = Number(t.stop_loss);
+      const tp = Number(t.take_profit);
+      const isOpen = status === "OPEN";
+      const exit = Number(t.exit_price);
+      const p = isOpen
+        ? tradeProfit(t, currentPrice, lot)
+        : tradeProfit(t, exit, lot);
+
+      return `
+        <div class="gb-trade">
+          <div class="gb-row">
+            <strong style="color:${direction === "BUY" ? "#36d399" : "#ff6878"}">
+              ${direction}
+            </strong>
+            <span>${status}</span>
+          </div>
+          Entry: ${priceFmt(entry)} · SL: ${priceFmt(sl)} · TP: ${priceFmt(tp)}
+          <br>
+          ${isOpen ? "Estimated floating P/L" : "Estimated realised P/L"}:
+          <strong style="color:${p === null ? "#9299a8" : p >= 0 ? "#36d399" : "#ff6878"}">
+            ${p === null || !usdZar ? "—" : money(p)}
+          </strong>
+        </div>`;
+    }).join("");
+  }
+
+  function drawChart(canvasId, bars, timeframe) {
+    const canvas = el(canvasId);
+    if (!canvas || !Array.isArray(bars) || !bars.length) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(300, rect.width);
+    const height = Math.max(170, rect.height);
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    const data = bars.slice(-65).filter(b =>
+      [b.open,b.high,b.low,b.close].every(v => Number.isFinite(Number(v)))
+    );
+    if (!data.length) return;
+
+    const levels = [];
+    const active = openTrades();
+    active.forEach(t => {
+      ["entry","stop_loss","take_profit"].forEach(k => {
+        const value = Number(t[k]);
+        if (Number.isFinite(value) && value > 0) levels.push({value,k});
+      });
+    });
+
+    const all = data.flatMap(b => [Number(b.high),Number(b.low)])
+      .concat(levels.map(x => x.value));
+    let min = Math.min(...all);
+    let max = Math.max(...all);
+    const pad = Math.max((max-min)*0.12, 0.1);
+    min -= pad;
+    max += pad;
+
+    const left = 48, right = 8, top = 12, bottom = 20;
+    const plotW = width-left-right;
+    const plotH = height-top-bottom;
+    const y = value => top + (max-value)/(max-min)*plotH;
+
+    ctx.font = "10px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#9299a8";
+    for (let i=0;i<=4;i++) {
+      const value = max-(max-min)*i/4;
+      const yy = y(value);
+      ctx.strokeStyle = "#252b36";
+      ctx.beginPath();
+      ctx.moveTo(left,yy);
+      ctx.lineTo(width-right,yy);
+      ctx.stroke();
+      ctx.fillText(value.toFixed(2),left-5,yy+3);
+    }
+
+    const slot = plotW/data.length;
+    const candleW = Math.max(2, Math.min(9, slot*0.62));
+
+    data.forEach((b,i) => {
+      const x = left + i*slot + slot/2;
+      const open = Number(b.open), close = Number(b.close);
+      const high = Number(b.high), low = Number(b.low);
+      const color = close >= open ? "#36d399" : "#ff6878";
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x,y(high));
+      ctx.lineTo(x,y(low));
+      ctx.stroke();
+
+      const bodyTop = Math.min(y(open),y(close));
+      const bodyHeight = Math.max(1,Math.abs(y(open)-y(close)));
+      ctx.fillRect(x-candleW/2,bodyTop,candleW,bodyHeight);
+    });
+
+    levels.forEach(level => {
+      const yy = y(level.value);
+      const color = level.k === "entry" ? "#e7bd55"
+        : level.k === "stop_loss" ? "#ff6878" : "#36d399";
+      ctx.strokeStyle = color;
+      ctx.setLineDash([4,4]);
+      ctx.beginPath();
+      ctx.moveTo(left,yy);
+      ctx.lineTo(width-right,yy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    const last = data[data.length-1];
+    el(timeframe === "1m" ? "gb-time-1m" : "gb-time-5m").textContent =
+      "Last close: " + priceFmt(Number(last.close));
+  }
+
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    el("gb-status").textContent = "Updating synchronized market data...";
+
+    try {
+      const [chartResult, journalResult] = await Promise.all([
+        getJson("gold-chart-data"),
+        getJson("trade-journal?limit=100")
+      ]);
+
+      if (!chartResult.success) {
+        throw new Error(chartResult.error || "Chart data unavailable");
+      }
+      if (!journalResult.success) {
+        throw new Error(journalResult.error || "Journal data unavailable");
+      }
+
+      market = chartResult;
+      journal = Array.isArray(journalResult.records) ? journalResult.records : [];
+      usdZar = Number(chartResult.usd_zar);
+      currentPrice = getCurrentPrice(chartResult.quote);
+
+      if (currentPrice === null) {
+        throw new Error("The BiQuote snapshot did not contain a usable price.");
+      }
+
+      el("gb-price").textContent = priceFmt(currentPrice);
+      el("gb-fx").textContent = Number.isFinite(usdZar) ? usdZar.toFixed(4) : "—";
+
+      drawChart("gb-canvas-1m", chartResult.timeframes?.["1m"]?.bars, "1m");
+      drawChart("gb-canvas-5m", chartResult.timeframes?.["5m"]?.bars, "5m");
+      renderPnl();
+
+      const stamp = chartResult.snapshot_timestamp
+        ? new Date(chartResult.snapshot_timestamp).toLocaleString()
+        : "Timestamp unavailable";
+
+      el("gb-status").textContent =
+        "BiQuote snapshot: " + stamp +
+        " · FX date: " + (chartResult.fx_date || "—");
+
+    } catch (error) {
+      el("gb-status").textContent =
+        "Market data update unavailable: " + error.message;
+    } finally {
+      busy = false;
+    }
+  }
+
+  el("gb-refresh").addEventListener("click", refresh);
+  el("gb-lot-size").addEventListener("change", renderPnl);
+
+  window.addEventListener("resize", () => {
+    if (!market) return;
+    drawChart("gb-canvas-1m", market.timeframes?.["1m"]?.bars, "1m");
+    drawChart("gb-canvas-5m", market.timeframes?.["5m"]?.bars, "5m");
+  });
+
+  refresh();
+  window.setInterval(refresh, 60000);
+})();
+</script>
+<!-- END GOLD BOT-ZA CHART MODULE -->
+
   </script>
 </body>
           </html>
