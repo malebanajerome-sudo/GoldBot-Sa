@@ -621,6 +621,396 @@ waitForChartLibrary();
      GOLDBOT-ZA | LIVE XAU/USD CHART
      BiQuote 5-minute candles
 ========================================= -->
+    
+<section id="gb-smc">
+  <style>
+    #gb-smc {
+      background:#080b11;color:#f3f4f6;padding:20px;
+      margin:28px 0;border:1px solid #423a29;border-radius:18px;
+      width:100%;box-sizing:border-box;
+      font-family:Outfit,system-ui,sans-serif;
+    }
+    #gb-smc *{box-sizing:border-box}
+    #gb-smc .smc-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    #gb-smc h2{font-size:25px;margin:0;color:#e7bd55}
+    #gb-smc h3{font-size:16px;margin:0 0 12px;color:#e7bd55}
+    #gb-smc .smc-muted{color:#9299a8;font-size:12px}
+    #gb-smc .smc-status{padding:7px 11px;border-radius:20px;background:#17251f;color:#70dba0;font-size:11px}
+    #gb-smc .smc-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+    #gb-smc button{background:#171c26;color:#e8eaf0;border:1px solid #303746;border-radius:8px;padding:9px 12px;font-size:12px}
+    #gb-smc button.active{border-color:#e7bd55;color:#e7bd55;background:#292315}
+    #gb-smc .smc-chart-card{background:#0d111a;border:1px solid #252c39;border-radius:13px;padding:12px;margin-top:12px}
+    #gb-smc .smc-chart-scroll{overflow-x:auto;overflow-y:hidden;width:100%;touch-action:pan-x}
+    #gb-smc #smc-svg{display:block;min-width:1100px;width:100%;height:auto;background:#0a0e16}
+    #gb-smc .smc-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;font-size:11px;color:#b5bdca}
+    #gb-smc .smc-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+    #gb-smc .smc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+    #gb-smc .smc-stat{background:#111722;border:1px solid #252d3a;border-radius:10px;padding:13px;min-width:0}
+    #gb-smc .smc-stat small{display:block;color:#8993a3;font-size:10px;margin-bottom:7px}
+    #gb-smc .smc-stat strong{font-size:17px;overflow-wrap:anywhere}
+    #gb-smc .smc-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    #gb-smc .smc-panel{background:#0d121b;border:1px solid #252c39;border-radius:12px;padding:14px;min-width:0}
+    #gb-smc .smc-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto}
+    #gb-smc .smc-item{background:#151b26;border-left:3px solid #777;padding:10px;border-radius:6px;font-size:12px;line-height:1.6}
+    #gb-smc .bull{border-color:#27c98b!important}
+    #gb-smc .bear{border-color:#ef6674!important}
+    #gb-smc .neutral{border-color:#e7bd55!important}
+    #gb-smc .smc-error{color:#ff8790;padding:12px;font-size:13px}
+    #gb-smc .smc-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+    @media(max-width:700px){
+      #gb-smc{padding:12px}
+      #gb-smc .smc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #gb-smc .smc-panels{grid-template-columns:1fr}
+      #gb-smc #smc-svg{min-width:1050px}
+    }
+  </style>
+
+  <div class="smc-head">
+    <div>
+      <h2>15M SMART MONEY STRUCTURE</h2>
+      <div class="smc-muted">XAU/USD · BiQuote · Confirmed candle analysis</div>
+    </div>
+    <span class="smc-status" id="smc-status">CONNECTING</span>
+  </div>
+
+  <div class="smc-grid">
+    <div class="smc-stat"><small>LIVE GOLD PRICE</small><strong id="smc-price">—</strong></div>
+    <div class="smc-stat"><small>15M STRUCTURE BIAS</small><strong id="smc-bias">—</strong></div>
+    <div class="smc-stat"><small>DEALING RANGE</small><strong id="smc-range">—</strong></div>
+    <div class="smc-stat"><small>PREMIUM / DISCOUNT</small><strong id="smc-zone">—</strong></div>
+  </div>
+
+  <div class="smc-toolbar" id="smc-toggles">
+    <button data-layer="fvg" class="active">FVG</button>
+    <button data-layer="ob" class="active">ORDER BLOCKS</button>
+    <button data-layer="liq" class="active">LIQUIDITY</button>
+    <button data-layer="bos" class="active">BOS</button>
+    <button data-layer="choch" class="active">CHoCH / MSS</button>
+    <button data-layer="swings" class="active">SWINGS</button>
+  </div>
+
+  <div class="smc-chart-card">
+    <div class="smc-head">
+      <h3>15-MINUTE CANDLE CHART</h3>
+      <span class="smc-muted" id="smc-time">Waiting for snapshot</span>
+    </div>
+    <div class="smc-legend">
+      <span><i class="smc-dot" style="background:#27c98b"></i>Bullish</span>
+      <span><i class="smc-dot" style="background:#ef6674"></i>Bearish</span>
+      <span><i class="smc-dot" style="background:#e7bd55"></i>FVG</span>
+      <span><i class="smc-dot" style="background:#4e91ed"></i>Order block</span>
+      <span><i class="smc-dot" style="background:#bd83ff"></i>Liquidity</span>
+    </div>
+    <div class="smc-chart-scroll">
+      <svg id="smc-svg" viewBox="0 0 1600 760" role="img" aria-label="XAU USD 15 minute smart money structure chart"></svg>
+    </div>
+    <div class="smc-footer">
+      <span class="smc-muted">Scroll horizontally to inspect candles and historical structure.</span>
+      <span class="smc-muted" id="smc-source">Source: BiQuote</span>
+    </div>
+  </div>
+
+  <div class="smc-panels">
+    <div class="smc-panel">
+      <h3>FAIR VALUE GAPS</h3>
+      <div class="smc-list" id="smc-fvgs">Waiting for data…</div>
+    </div>
+    <div class="smc-panel">
+      <h3>ORDER BLOCKS</h3>
+      <div class="smc-list" id="smc-obs">Waiting for data…</div>
+    </div>
+    <div class="smc-panel">
+      <h3>LIQUIDITY MAP</h3>
+      <div class="smc-list" id="smc-liquidity">Waiting for data…</div>
+    </div>
+    <div class="smc-panel">
+      <h3>STRUCTURE EVENTS</h3>
+      <div class="smc-list" id="smc-events">Waiting for data…</div>
+    </div>
+  </div>
+
+  <div class="smc-panel" style="margin-top:12px">
+    <h3>MARKET STRUCTURE DIAGNOSTICS</h3>
+    <div class="smc-grid">
+      <div class="smc-stat"><small>COMPLETED 15M CANDLES</small><strong id="smc-count">—</strong></div>
+      <div class="smc-stat"><small>CONFIRMED SWINGS</small><strong id="smc-swings">—</strong></div>
+      <div class="smc-stat"><small>FVG ZONES</small><strong id="smc-fvg-count">—</strong></div>
+      <div class="smc-stat"><small>ORDER BLOCKS</small><strong id="smc-ob-count">—</strong></div>
+    </div>
+    <div class="smc-muted" id="smc-diagnostics">Analysis diagnostics will appear here.</div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const ROOT = document.getElementById("gb-smc");
+  if (!ROOT || ROOT.dataset.started) return;
+  ROOT.dataset.started = "1";
+
+  const SUPABASE_URL = "https://ayfdcfvyeqbjslumfgxf.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_t45Mz6GdYDnu05OlIvqJAg_4g2aooQ2";
+  const ENDPOINT = SUPABASE_URL + "/functions/v1/gold-smc-chart-data";
+
+  const visible = {fvg:true,ob:true,liq:true,bos:true,choch:true,swings:true};
+  const $ = id => ROOT.querySelector("#"+id);
+  let lastData = null;
+
+  ROOT.querySelectorAll("[data-layer]").forEach(button => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.layer;
+      visible[key] = !visible[key];
+      button.classList.toggle("active",visible[key]);
+      if(lastData) draw(lastData);
+    });
+  });
+
+  const fmt = n => Number.isFinite(Number(n))
+    ? Number(n).toFixed(2) : "—";
+  const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+
+  function item(type,time,detail,cls="neutral") {
+    return `<div class="smc-item ${cls}">
+      <b>${esc(type)}</b><br>${esc(detail)}
+      <div class="smc-muted">${esc(time || "")}</div>
+    </div>`;
+  }
+
+  function renderLists(data) {
+    const s=data.smc || {};
+    const fvgs=s.fairValueGaps || [];
+    const obs=s.orderBlocks || [];
+    const liq=s.liquidity || {};
+    const events=s.structureEvents?.recent || [];
+
+    $("smc-fvgs").innerHTML = fvgs.length
+      ? fvgs.slice().reverse().map(x=>item(
+          x.type,x.formed_at,
+          `${fmt(x.low)} – ${fmt(x.high)} · midpoint ${fmt(x.midpoint)} · ${x.mitigated?"Mitigated":"Unmitigated"}`,
+          x.type.includes("BULLISH")?"bull":"bear"
+        )).join("")
+      : item("No FVGs","", "No qualifying gaps detected.");
+
+    $("smc-obs").innerHTML = obs.length
+      ? obs.slice().reverse().map(x=>item(
+          x.type,x.time,
+          `${fmt(x.low)} – ${fmt(x.high)} · midpoint ${fmt(x.midpoint)} · ${x.invalidated?"Invalidated / mitigated":"Active"}`,
+          x.type.includes("BULLISH")?"bull":"bear"
+        )).join("")
+      : item("No order blocks","", "No qualifying blocks detected.");
+
+    const pools=[
+      ...(liq.equal_high_pools||[]),
+      ...(liq.equal_low_pools||[])
+    ];
+    const sessions=liq.session_levels||[];
+    const sweeps=liq.sweeps||[];
+    $("smc-liquidity").innerHTML =
+      pools.slice().reverse().map(x=>item(
+        x.type,x.second_time,`Level ${fmt(x.level)}`,"neutral"
+      )).join("") +
+      sessions.slice().reverse().map(x=>item(
+        x.session+" SESSION",x.session_date,
+        `High ${fmt(x.high)} · Low ${fmt(x.low)}`,"neutral"
+      )).join("") +
+      sweeps.slice().reverse().map(x=>item(
+        x.type,x.time,
+        `Level ${fmt(x.level)} · wick ${fmt(x.wick)}`,"bear"
+      )).join("") ||
+      item("No liquidity events","", "No confirmed pools or sweeps detected.");
+
+    $("smc-events").innerHTML = events.length
+      ? events.slice().reverse().map(x=>item(
+          x.type,x.time,
+          `Level ${fmt(x.level)} · displacement ${x.displacement_valid?"CONFIRMED":"not confirmed"} · body ${fmt(x.body_atr)} ATR`,
+          x.type.includes("BULLISH")?"bull":"bear"
+        )).join("")
+      : item("No structure breaks","", "Waiting for a confirmed break.");
+
+    const m=s.marketStructure||{};
+    const d=s.diagnostics||{};
+    $("smc-count").textContent=d.completed_15m_candles??"—";
+    $("smc-swings").textContent=m.confirmed_swing_count??"—";
+    $("smc-fvg-count").textContent=d.fvg_count??fvgs.length;
+    $("smc-ob-count").textContent=d.order_block_count??obs.length;
+    $("smc-diagnostics").textContent =
+      `ATR: ${fmt(d.atr)} · Sweeps: ${d.sweep_count??0} · Session sweeps: ${d.session_sweep_count??0} · `+
+      `Structure events: ${d.structure_event_count??0} · Latest candle age: ${fmt(d.latest_candle_age_minutes)} minutes`;
+  }
+
+  function draw(data) {
+    const svg=$("smc-svg");
+    const candles=(data.candles||[]).slice(-100);
+    const s=data.smc||{};
+    if(candles.length<10) {
+      svg.innerHTML='<text x="40" y="80" fill="#fff">Waiting for sufficient candles</text>';
+      return;
+    }
+
+    const W=1600,H=760,L=75,R=95,T=35,B=55;
+    const plotW=W-L-R,plotH=H-T-B;
+    const allPrices=candles.flatMap(b=>[+b.high,+b.low]);
+    const zones=[
+      ...(s.fairValueGaps||[]).filter(x=>!x.mitigated),
+      ...(s.orderBlocks||[]).filter(x=>!x.invalidated)
+    ];
+    zones.forEach(z=>allPrices.push(+z.high,+z.low));
+    const liq=s.liquidity||{};
+    (liq.equal_high_pools||[]).forEach(x=>allPrices.push(+x.level));
+    (liq.equal_low_pools||[]).forEach(x=>allPrices.push(+x.level));
+    (liq.session_levels||[]).forEach(x=>allPrices.push(+x.high,+x.low));
+
+    let min=Math.min(...allPrices),max=Math.max(...allPrices);
+    const pad=(max-min)*.09 || 1;
+    min-=pad;max+=pad;
+    const y=p=>T+(max-p)/(max-min)*plotH;
+    const step=plotW/candles.length;
+    const x=i=>L+i*step+step/2;
+    const bodyW=Math.max(4,step*.56);
+    const parts=[];
+
+    parts.push(`<rect width="${W}" height="${H}" fill="#0a0e16"/>`);
+
+    for(let i=0;i<=8;i++){
+      const yy=T+i*plotH/8;
+      const price=max-i*(max-min)/8;
+      parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#242c39" stroke-width="1"/>`);
+      parts.push(`<text x="${W-R+10}" y="${yy+4}" fill="#9ba5b5" font-size="12">${fmt(price)}</text>`);
+    }
+
+    function zoneRect(z,color,label) {
+      const top=y(Math.max(+z.high,+z.low));
+      const bottom=y(Math.min(+z.high,+z.low));
+      const time=Date.parse(z.formed_at||z.time);
+      let start=candles.findIndex(b=>Date.parse(b.openTime)>=time);
+      if(start<0)start=0;
+      const xx=L+start*step;
+      const width=Math.max(25,W-R-xx);
+      parts.push(`<rect x="${xx}" y="${top}" width="${width}" height="${Math.max(3,bottom-top)}" fill="${color}" opacity=".13" stroke="${color}" stroke-dasharray="5 4"/>`);
+      parts.push(`<text x="${xx+5}" y="${Math.max(T+12,top+13)}" fill="${color}" font-size="11">${label}</text>`);
+    }
+
+    if(visible.fvg) {
+      (s.fairValueGaps||[]).filter(z=>!z.mitigated).slice(-18).forEach(z=>
+        zoneRect(z,z.type.includes("BULLISH")?"#e7bd55":"#d99b43","FVG"));
+    }
+    if(visible.ob) {
+      (s.orderBlocks||[]).filter(z=>!z.invalidated).slice(-18).forEach(z=>
+        zoneRect(z,z.type.includes("BULLISH")?"#4e91ed":"#8c70db","OB"));
+    }
+
+    if(visible.liq) {
+      const levels=[
+        ...(liq.equal_high_pools||[]).map(z=>({p:+z.level,t:"EQH",c:"#bd83ff"})),
+        ...(liq.equal_low_pools||[]).map(z=>({p:+z.level,t:"EQL",c:"#bd83ff"})),
+        ...(liq.session_levels||[]).slice(-6).flatMap(z=>[
+          {p:+z.high,t:z.session+" HIGH",c:"#a879e8"},
+          {p:+z.low,t:z.session+" LOW",c:"#a879e8"}
+        ])
+      ];
+      levels.forEach(z=>{
+        const yy=y(z.p);
+        parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${z.c}" stroke-dasharray="3 6" opacity=".8"/>`);
+        parts.push(`<text x="${L+5}" y="${yy-5}" fill="${z.c}" font-size="10">${z.t}</text>`);
+      });
+    }
+
+    candles.forEach((b,i)=>{
+      const xx=x(i),up=+b.close>=+b.open;
+      const color=up?"#27c98b":"#ef6674";
+      const top=y(Math.max(+b.open,+b.close));
+      const bottom=y(Math.min(+b.open,+b.close));
+      parts.push(`<line x1="${xx}" x2="${xx}" y1="${y(+b.high)}" y2="${y(+b.low)}" stroke="${color}" stroke-width="2"/>`);
+      parts.push(`<rect x="${xx-bodyW/2}" y="${top}" width="${bodyW}" height="${Math.max(2,bottom-top)}" fill="${color}" rx="1"/>`);
+      if(i%8===0) {
+        const date=new Date(b.openTime);
+        parts.push(`<text x="${xx}" y="${H-20}" text-anchor="middle" fill="#8993a3" font-size="10">${date.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})} ${date.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"UTC"})}</text>`);
+      }
+    });
+
+    const evs=s.structureEvents?.recent||[];
+    if(visible.bos||visible.choch) {
+      evs.slice(-35).forEach(ev=>{
+        const isChoch=ev.type.includes("CHOCH");
+        const isMss=isChoch&&ev.displacement_valid;
+        if(isChoch&&!visible.choch)return;
+        if(!isChoch&&!visible.bos)return;
+        const idx=candles.findIndex(b=>b.openTime===ev.time);
+        if(idx<0)return;
+        const bullish=ev.type.includes("BULLISH");
+        const yy=y(+ev.level);
+        const color=bullish?"#27c98b":"#ef6674";
+        const label=isMss?"MSS":ev.type.replace("BULLISH_","").replace("BEARISH_","");
+        parts.push(`<line x1="${x(idx)}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${color}" stroke-dasharray="7 5" opacity=".75"/>`);
+        parts.push(`<text x="${x(idx)}" y="${yy+(bullish? -9:16)}" fill="${color}" font-size="12" font-weight="bold">${label}</text>`);
+      });
+    }
+
+    if(visible.swings) {
+      const m=s.marketStructure||{};
+      [m.lastSwingHigh,m.lastSwingLow].forEach((sw,i)=>{
+        if(!sw)return;
+        const idx=candles.findIndex(b=>b.openTime===sw.time);
+        if(idx<0)return;
+        const yy=y(+sw.price);
+        parts.push(`<circle cx="${x(idx)}" cy="${yy}" r="5" fill="${i?"#27c98b":"#ef6674"}"/>`);
+        parts.push(`<text x="${x(idx)+7}" y="${yy-8}" fill="${i?"#27c98b":"#ef6674"}" font-size="11">${i?"SWING LOW":"SWING HIGH"}</text>`);
+      });
+    }
+
+    const current=Number(data.quote?.mid??data.quote?.price);
+    if(Number.isFinite(current)&&current>=min&&current<=max) {
+      const yy=y(current);
+      parts.push(`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#f5f5f5" stroke-dasharray="4 4"/>`);
+      parts.push(`<text x="${W-R+8}" y="${yy-7}" fill="#fff" font-size="12">LIVE ${fmt(current)}</text>`);
+    }
+
+    parts.push(`<text x="${L}" y="20" fill="#9ba5b5" font-size="12">XAU/USD · 15M · UTC</text>`);
+    svg.innerHTML=parts.join("");
+  }
+
+  async function refresh() {
+    $("smc-status").textContent="UPDATING";
+    try {
+      const response=await fetch(ENDPOINT,{
+        method:"GET",
+        headers:{"apikey":SUPABASE_KEY,"Accept":"application/json"},
+        cache:"no-store"
+      });
+      const data=await response.json();
+      if(!response.ok||!data.success)throw new Error(data.details||data.error||"Chart data unavailable");
+
+      lastData=data;
+      const s=data.smc||{};
+      const m=s.marketStructure||{};
+      const range=s.dealingRange||{};
+      const quote=data.quote||{};
+      const price=Number(quote.mid??quote.price);
+
+      $("smc-price").textContent=fmt(price);
+      $("smc-bias").textContent=m.bias||"NEUTRAL";
+      $("smc-zone").textContent=range.zone||"—";
+      $("smc-range").textContent=`${fmt(range.low)} – ${fmt(range.high)}`;
+      $("smc-time").textContent="Snapshot "+new Date(data.snapshot_timestamp).toLocaleString();
+      $("smc-source").textContent="BiQuote · "+data.snapshot_id;
+      $("smc-status").textContent="LIVE SNAPSHOT";
+      $("smc-status").style.color="#70dba0";
+
+      renderLists(data);
+      draw(data);
+    } catch(error) {
+      $("smc-status").textContent="DATA UNAVAILABLE";
+      $("smc-status").style.color="#ff8790";
+      $("smc-diagnostics").textContent=error.message;
+    }
+  }
+
+  refresh();
+  setInterval(refresh,60000);
+})();
+</script>
+
 
 <section id="goldbot-chart-panel">
 
