@@ -1126,7 +1126,901 @@ waitForChartLibrary();
 
 })();
 </script>
+<!-- ==========================================================
+     GOLDBOT-ZA | 10-MINUTE WYCKOFF MARKET CYCLE
+     Independent visual chart.
+     Source: existing synchronized BiQuote 5m snapshot.
+     No Supabase function changes. No signal-engine integration.
+     ========================================================== -->
 
+<section id="gb-wyckoff-panel">
+  <style>
+    #gb-wyckoff-panel {
+      --gold:#e7bd55;
+      --bg:#080a0e;
+      --panel:#10141b;
+      --line:#292f39;
+      --muted:#89919d;
+      --green:#35c995;
+      --red:#ed6877;
+      --blue:#62a9ed;
+      --purple:#b58bfa;
+      background:var(--bg);
+      color:#f2f0e9;
+      border:1px solid #393321;
+      border-radius:17px;
+      padding:clamp(12px,2vw,24px);
+      margin:26px 0;
+      width:100%;
+      box-sizing:border-box;
+      font-family:Outfit,system-ui,sans-serif;
+      overflow:hidden;
+    }
+
+    #gb-wyckoff-panel * {
+      box-sizing:border-box;
+    }
+
+    #gb-wyckoff-panel .gbw-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:15px;
+    }
+
+    #gb-wyckoff-panel .gbw-heading {
+      font-size:15px;
+      font-weight:900;
+      letter-spacing:1.3px;
+      color:#f2f0e9;
+    }
+
+    #gb-wyckoff-panel .gbw-subheading {
+      color:var(--muted);
+      font-size:10px;
+      margin-top:5px;
+      letter-spacing:.6px;
+    }
+
+    #gb-wyckoff-panel .gbw-badge {
+      border:1px solid rgba(231,189,85,.4);
+      color:var(--gold);
+      border-radius:6px;
+      padding:7px 10px;
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:1px;
+    }
+
+    #gb-wyckoff-panel .gbw-info {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:9px;
+      margin-bottom:12px;
+    }
+
+    #gb-wyckoff-panel .gbw-info-card {
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:9px;
+      padding:11px;
+      min-width:0;
+    }
+
+    #gb-wyckoff-panel .gbw-label {
+      color:var(--muted);
+      font-size:9px;
+      font-weight:800;
+      letter-spacing:1px;
+      margin-bottom:6px;
+    }
+
+    #gb-wyckoff-panel .gbw-value {
+      color:#f2f0e9;
+      font-size:14px;
+      font-weight:900;
+      overflow-wrap:anywhere;
+    }
+
+    #gb-wyckoff-panel .gbw-phase-card {
+      background:linear-gradient(110deg,#171a20,#10141b);
+      border:1px solid rgba(231,189,85,.27);
+      border-radius:10px;
+      padding:13px;
+      margin-bottom:12px;
+    }
+
+    #gb-wyckoff-panel .gbw-phase {
+      color:var(--gold);
+      font-size:17px;
+      font-weight:900;
+      letter-spacing:1px;
+    }
+
+    #gb-wyckoff-panel .gbw-description {
+      color:#aeb4bf;
+      font-size:11px;
+      line-height:1.5;
+      margin-top:5px;
+    }
+
+    #gb-wyckoff-panel .gbw-chart-wrap {
+      width:100%;
+      height:340px;
+      min-height:280px;
+      position:relative;
+      background:#111318;
+      border:1px solid #292f39;
+      border-radius:9px;
+      overflow:hidden;
+    }
+
+    #gbw-chart {
+      width:100%;
+      height:100%;
+      position:relative;
+    }
+
+    #gbw-phase-overlay {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:3;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    #gb-wyckoff-panel .gbw-legend {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:13px;
+      align-items:center;
+    }
+
+    #gb-wyckoff-panel .gbw-legend-item {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:#aeb4bf;
+      font-size:9px;
+      font-weight:800;
+      letter-spacing:.4px;
+    }
+
+    #gb-wyckoff-panel .gbw-dot {
+      width:9px;
+      height:9px;
+      border-radius:2px;
+      display:inline-block;
+    }
+
+    #gb-wyckoff-panel .gbw-footer {
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+      padding-top:10px;
+      border-top:1px solid var(--line);
+      color:#777f8c;
+      font-size:9px;
+    }
+
+    #gb-wyckoff-panel .gbw-note {
+      color:#777f8c;
+      font-size:9px;
+      line-height:1.5;
+      margin-top:10px;
+    }
+
+    @media(max-width:420px) {
+      #gb-wyckoff-panel .gbw-chart-wrap {
+        height:300px;
+      }
+      #gb-wyckoff-panel .gbw-phase {
+        font-size:15px;
+      }
+    }
+  </style>
+
+  <div class="gbw-header">
+    <div>
+      <div class="gbw-heading">WYCKOFF MARKET CYCLE</div>
+      <div class="gbw-subheading">
+        GOLD SPOT · XAU/USD · BIQUOTE MARKET STRUCTURE
+      </div>
+    </div>
+    <div class="gbw-badge">10 MIN</div>
+  </div>
+
+  <div class="gbw-info">
+    <div class="gbw-info-card">
+      <div class="gbw-label">GOLD PRICE</div>
+      <div class="gbw-value" id="gbw-price">Awaiting data</div>
+    </div>
+    <div class="gbw-info-card">
+      <div class="gbw-label">DATA STATUS</div>
+      <div class="gbw-value" id="gbw-status">CONNECTING</div>
+    </div>
+  </div>
+
+  <div class="gbw-phase-card">
+    <div class="gbw-label">DETECTED MARKET PHASE</div>
+    <div class="gbw-phase" id="gbw-phase">ANALYSING MARKET</div>
+    <div class="gbw-description" id="gbw-description">
+      Waiting for completed 10-minute candles.
+    </div>
+  </div>
+
+  <div class="gbw-chart-wrap">
+    <div id="gbw-chart"></div>
+    <svg id="gbw-phase-overlay"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true"></svg>
+  </div>
+
+  <div class="gbw-legend">
+    <div class="gbw-legend-item">
+      <span class="gbw-dot" style="background:#62a9ed"></span>
+      ACCUMULATION
+    </div>
+    <div class="gbw-legend-item">
+      <span class="gbw-dot" style="background:#ed6877"></span>
+      MANIPULATION
+    </div>
+    <div class="gbw-legend-item">
+      <span class="gbw-dot" style="background:#35c995"></span>
+      MARKUP
+    </div>
+    <div class="gbw-legend-item">
+      <span class="gbw-dot" style="background:#b58bfa"></span>
+      DISTRIBUTION
+    </div>
+    <div class="gbw-legend-item">
+      <span class="gbw-dot" style="background:#e7bd55"></span>
+      MARKDOWN
+    </div>
+  </div>
+
+  <div class="gbw-footer">
+    <span id="gbw-updated">Waiting for market snapshot</span>
+    <span>10M · COMPLETED CANDLES ONLY</span>
+  </div>
+
+  <div class="gbw-note">
+    Phase shading represents heuristic market-structure classification,
+    not confirmed institutional activity or a trading signal.
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const root = document.getElementById("gb-wyckoff-panel");
+  if (!root || root.dataset.initialized === "true") return;
+  root.dataset.initialized = "true";
+
+  const el = id => document.getElementById(id);
+
+  const chartElement = el("gbw-chart");
+  const overlay = el("gbw-phase-overlay");
+  const priceElement = el("gbw-price");
+  const statusElement = el("gbw-status");
+  const phaseElement = el("gbw-phase");
+  const descriptionElement = el("gbw-description");
+  const updatedElement = el("gbw-updated");
+
+  const COLORS = {
+    ACCUMULATION: "#62a9ed",
+    MANIPULATION: "#ed6877",
+    MARKUP: "#35c995",
+    DISTRIBUTION: "#b58bfa",
+    MARKDOWN: "#e7bd55"
+  };
+
+  const DESCRIPTIONS = {
+    ACCUMULATION:
+      "Price is consolidating after a prior decline. Buyers may be absorbing available supply.",
+
+    MANIPULATION:
+      "Price has swept a recent range boundary and reclaimed the range. Watch for confirmation.",
+
+    MARKUP:
+      "Bullish expansion is dominant. Price is moving higher with directional momentum.",
+
+    DISTRIBUTION:
+      "Price is consolidating after a prior advance. Selling pressure may be absorbing demand.",
+
+    MARKDOWN:
+      "Bearish expansion is dominant. Price is moving lower with directional momentum."
+  };
+
+  let chart = null;
+  let candles = null;
+  let latestData = [];
+  let latestPhases = [];
+  let refreshTimer = null;
+  let resizeObserver = null;
+  let initialFitDone = false;
+  let loading = false;
+
+  function createChart() {
+    if (!window.LightweightCharts) {
+      statusElement.textContent = "CHART LIBRARY UNAVAILABLE";
+      return false;
+    }
+
+    chart = LightweightCharts.createChart(chartElement, {
+      width: chartElement.clientWidth,
+      height: chartElement.clientHeight,
+
+      layout: {
+        background: { color: "#111318" },
+        textColor: "#9296a0",
+        fontFamily: "Arial, sans-serif"
+      },
+
+      grid: {
+        vertLines: { color: "#20232a" },
+        horzLines: { color: "#20232a" }
+      },
+
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal
+      },
+
+      rightPriceScale: {
+        borderColor: "#343740"
+      },
+
+      timeScale: {
+        borderColor: "#343740",
+        timeVisible: true,
+        secondsVisible: false
+      },
+
+      localization: {
+        priceFormatter: price => "$" + price.toFixed(2)
+      },
+
+      handleScroll: true,
+      handleScale: true
+    });
+
+    candles = chart.addCandlestickSeries({
+      upColor: "#35c995",
+      downColor: "#ed6877",
+      borderUpColor: "#35c995",
+      borderDownColor: "#ed6877",
+      wickUpColor: "#35c995",
+      wickDownColor: "#ed6877",
+      priceLineVisible: true,
+      priceLineColor: "#e7bd55",
+      priceLineWidth: 1,
+      lastValueVisible: true
+    });
+
+    return true;
+  }
+
+  function getTime(value) {
+    if (typeof value === "number") {
+      return Math.floor(
+        value > 1000000000000 ? value / 1000 : value
+      );
+    }
+
+    if (typeof value === "string") {
+      const numeric = Number(value);
+
+      if (Number.isFinite(numeric)) {
+        return Math.floor(
+          numeric > 1000000000000 ? numeric / 1000 : numeric
+        );
+      }
+
+      const parsed = new Date(value).getTime();
+      return Number.isFinite(parsed)
+        ? Math.floor(parsed / 1000)
+        : NaN;
+    }
+
+    return NaN;
+  }
+
+  function normalizeCandle(c) {
+    const time = getTime(
+      c.openTime ??
+      c.time ??
+      c.timestamp ??
+      c.datetime ??
+      c.date ??
+      c.t
+    );
+
+    const open = Number(c.open ?? c.o ?? c.Open);
+    const high = Number(c.high ?? c.h ?? c.High);
+    const low = Number(c.low ?? c.l ?? c.Low);
+    const close = Number(c.close ?? c.c ?? c.Close);
+
+    if (
+      !Number.isFinite(time) ||
+      !Number.isFinite(open) ||
+      !Number.isFinite(high) ||
+      !Number.isFinite(low) ||
+      !Number.isFinite(close) ||
+      high < low
+    ) {
+      return null;
+    }
+
+    return { time, open, high, low, close };
+  }
+
+  /*
+   * Aggregate existing 5-minute BiQuote bars into 10-minute bars.
+   * A 10-minute candle is accepted only when both 5-minute bars exist.
+   */
+  function aggregate10m(source) {
+    const normalized = source
+      .map(normalizeCandle)
+      .filter(Boolean)
+      .sort((a, b) => a.time - b.time);
+
+    const unique = [
+      ...new Map(normalized.map(c => [c.time, c])).values()
+    ];
+
+    const buckets = new Map();
+
+    for (const candle of unique) {
+      const bucketTime = Math.floor(candle.time / 600) * 600;
+
+      if (!buckets.has(bucketTime)) {
+        buckets.set(bucketTime, []);
+      }
+
+      buckets.get(bucketTime).push(candle);
+    }
+
+    const result = [];
+
+    for (const [time, bars] of buckets) {
+      bars.sort((a, b) => a.time - b.time);
+
+      if (bars.length !== 2) continue;
+
+      const first = bars[0];
+      const second = bars[1];
+
+      if (
+        first.time < time ||
+        first.time >= time + 300 ||
+        second.time < time + 300 ||
+        second.time >= time + 600
+      ) {
+        continue;
+      }
+
+      result.push({
+        time,
+        open: first.open,
+        high: Math.max(first.high, second.high),
+        low: Math.min(first.low, second.low),
+        close: second.close
+      });
+    }
+
+    return result.sort((a, b) => a.time - b.time);
+  }
+
+  function average(values) {
+    if (!values.length) return 0;
+    return values.reduce((a, b) => a + b, 0) / values.length;
+  }
+
+  function calculateATR(data, index, period = 14) {
+    const start = Math.max(1, index - period + 1);
+    const ranges = [];
+
+    for (let i = start; i <= index; i++) {
+      const current = data[i];
+      const previous = data[i - 1];
+
+      const tr = Math.max(
+        current.high - current.low,
+        Math.abs(current.high - previous.close),
+        Math.abs(current.low - previous.close)
+      );
+
+      ranges.push(tr);
+    }
+
+    return average(ranges);
+  }
+
+  function classifyPhases(data) {
+    const states = [];
+    let previousPhase = "ACCUMULATION";
+
+    for (let i = 0; i < data.length; i++) {
+      const current = data[i];
+
+      if (i < 25) {
+        states.push(previousPhase);
+        continue;
+      }
+
+      const atr = calculateATR(data, i, 14);
+
+      if (!Number.isFinite(atr) || atr <= 0) {
+        states.push(previousPhase);
+        continue;
+      }
+
+      const recent = data.slice(i - 11, i);
+      const older = data.slice(i - 23, i - 11);
+
+      const recentHigh = Math.max(...recent.map(c => c.high));
+      const recentLow = Math.min(...recent.map(c => c.low));
+
+      const olderHigh = Math.max(...older.map(c => c.high));
+      const olderLow = Math.min(...older.map(c => c.low));
+
+      const range = Math.max(recentHigh - recentLow, atr);
+      const body = Math.abs(current.close - current.open);
+      const candleRange = Math.max(current.high - current.low, 0.000001);
+
+      const closePosition =
+        (current.close - current.low) / candleRange;
+
+      const bullish = current.close > current.open;
+      const bearish = current.close < current.open;
+
+      const upwardMove =
+        current.close - data[i - 6].close;
+
+      const downwardMove =
+        data[i - 6].close - current.close;
+
+      const bullishExpansion =
+        upwardMove > atr * 1.8 &&
+        bullish &&
+        closePosition > 0.65 &&
+        body > atr * 0.35;
+
+      const bearishExpansion =
+        downwardMove > atr * 1.8 &&
+        bearish &&
+        closePosition < 0.35 &&
+        body > atr * 0.35;
+
+      /*
+       * Manipulation:
+       * Sweep a recent high or low, then close back inside
+       * the previous range with a meaningful wick.
+       */
+      const sweptHigh =
+        current.high > recentHigh + atr * 0.12 &&
+        current.close < recentHigh &&
+        closePosition < 0.60;
+
+      const sweptLow =
+        current.low < recentLow - atr * 0.12 &&
+        current.close > recentLow &&
+        closePosition > 0.40;
+
+      const manipulation =
+        (sweptHigh || sweptLow) &&
+        candleRange > atr * 0.65;
+
+      /*
+       * Compression:
+       * Current range is relatively tight compared with ATR.
+       * Context distinguishes accumulation from distribution.
+       */
+      const compressed =
+        range < atr * 5.5 &&
+        average(recent.map(c => c.high - c.low)) < atr * 1.15;
+
+      const priorMove =
+        data[i - 12].close - data[i - 24].close;
+
+      let phase = previousPhase;
+
+      if (manipulation) {
+        phase = "MANIPULATION";
+      } else if (bullishExpansion) {
+        phase = "MARKUP";
+      } else if (bearishExpansion) {
+        phase = "MARKDOWN";
+      } else if (compressed && priorMove < -atr * 1.5) {
+        phase = "ACCUMULATION";
+      } else if (compressed && priorMove > atr * 1.5) {
+        phase = "DISTRIBUTION";
+      } else if (
+        current.close > olderHigh &&
+        bullish &&
+        body > atr * 0.25
+      ) {
+        phase = "MARKUP";
+      } else if (
+        current.close < olderLow &&
+        bearish &&
+        body > atr * 0.25
+      ) {
+        phase = "MARKDOWN";
+      }
+
+      states.push(phase);
+      previousPhase = phase;
+    }
+
+    return states;
+  }
+
+  /*
+   * Convert individual candle classifications into contiguous
+   * time-bounded phase zones.
+   */
+  function buildZones(data, states) {
+    if (!data.length || !states.length) return [];
+
+    const zones = [];
+    let start = 0;
+    let phase = states[0];
+
+    for (let i = 1; i < states.length; i++) {
+      if (states[i] !== phase) {
+        zones.push({
+          phase,
+          start: data[start].time,
+          end: data[i].time
+        });
+
+        start = i;
+        phase = states[i];
+      }
+    }
+
+    zones.push({
+      phase,
+      start: data[start].time,
+      end: data[data.length - 1].time + 600
+    });
+
+    return zones;
+  }
+
+  /*
+   * Draw actual shaded rectangles over the chart.
+   * Rectangles follow chart time coordinates, so they move
+   * with zooming and scrolling.
+   */
+  function drawPhaseZones() {
+    if (!chart || !latestData.length || !latestPhases.length) {
+      overlay.innerHTML = "";
+      return;
+    }
+
+    const width = chartElement.clientWidth;
+    const height = chartElement.clientHeight;
+
+    if (!width || !height) return;
+
+    const plotRight = width - 65;
+    const zones = buildZones(latestData, latestPhases);
+
+    overlay.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    overlay.setAttribute("preserveAspectRatio", "none");
+
+    let output = `
+      <defs>
+        <clipPath id="gbw-phase-clip">
+          <rect x="0" y="0" width="${Math.max(0, plotRight)}" height="${height}"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#gbw-phase-clip)">
+    `;
+
+    for (const zone of zones) {
+      const xStart = chart.timeScale().timeToCoordinate(zone.start);
+      const xEnd = chart.timeScale().timeToCoordinate(zone.end);
+
+      if (xStart === null || xEnd === null) continue;
+
+      const left = Math.max(0, Math.min(xStart, xEnd));
+      const right = Math.min(plotRight, Math.max(xStart, xEnd));
+      const rectWidth = right - left;
+
+      if (rectWidth <= 0) continue;
+
+      const color = COLORS[zone.phase] || "#89919d";
+
+      output += `
+        <rect
+          x="${left}"
+          y="0"
+          width="${rectWidth}"
+          height="${height}"
+          fill="${color}"
+          fill-opacity="0.105"
+          stroke="${color}"
+          stroke-opacity="0.42"
+          stroke-width="1"
+        />
+        <rect
+          x="${left}"
+          y="0"
+          width="${rectWidth}"
+          height="3"
+          fill="${color}"
+          fill-opacity="0.95"
+        />
+      `;
+
+      if (rectWidth > 75) {
+        output += `
+          <text
+            x="${left + 7}"
+            y="17"
+            fill="${color}"
+            font-size="9"
+            font-weight="800"
+            letter-spacing=".7"
+            opacity=".95"
+          >${zone.phase}</text>
+        `;
+      }
+    }
+
+    output += "</g>";
+    overlay.innerHTML = output;
+  }
+
+  function updatePhaseDisplay(data, phases) {
+    if (!data.length || !phases.length) return;
+
+    const latest = data[data.length - 1];
+    const phase = phases[phases.length - 1];
+
+    phaseElement.textContent = phase;
+    phaseElement.style.color = COLORS[phase] || "#e7bd55";
+
+    descriptionElement.textContent =
+      DESCRIPTIONS[phase] || "Market structure is being evaluated.";
+
+    priceElement.textContent = "$" + latest.close.toFixed(2);
+  }
+
+  function updateChart(data) {
+    if (!data.length) {
+      statusElement.textContent = "WAITING FOR COMPLETED 10M CANDLES";
+      return;
+    }
+
+    latestData = data;
+    latestPhases = classifyPhases(data);
+
+    candles.setData(data);
+
+    updatePhaseDisplay(data, latestPhases);
+
+    if (!initialFitDone) {
+      chart.timeScale().fitContent();
+      initialFitDone = true;
+    }
+
+    drawPhaseZones();
+    statusElement.textContent = "CONNECTED";
+  }
+
+  async function loadSnapshot() {
+    if (loading) return;
+    loading = true;
+
+    try {
+      if (!window.GoldBotSnapshot ||
+          typeof window.GoldBotSnapshot.get !== "function") {
+        throw new Error("Shared BiQuote snapshot is unavailable");
+      }
+
+      const snapshot = await window.GoldBotSnapshot.get();
+
+      const series = snapshot?.timeframes?.["5m"];
+      const bars = Array.isArray(series?.bars) ? series.bars : [];
+
+      if (!bars.length) {
+        throw new Error("No 5-minute BiQuote candles available");
+      }
+
+      const data = aggregate10m(bars);
+
+      if (!data.length) {
+        throw new Error("Waiting for two complete 5-minute candles");
+      }
+
+      updateChart(data);
+
+      const marketClosed =
+        window.GoldBotMarketClock?.isClosed?.() === true;
+
+      if (marketClosed) {
+        statusElement.textContent = "MARKET CLOSED · LAST DATA";
+      }
+
+      updatedElement.textContent =
+        "Updated " +
+        new Date().toLocaleTimeString("en-ZA", {
+          timeZone: "Africa/Johannesburg",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }) + " SAST";
+
+    } catch (error) {
+      console.error("[GoldBot Wyckoff Chart]", error);
+
+      statusElement.textContent =
+        error.message || "DATA ERROR";
+
+      updatedElement.textContent =
+        "Waiting for next snapshot refresh";
+
+    } finally {
+      loading = false;
+    }
+  }
+
+  function redraw() {
+    if (!chart) return;
+
+    chart.applyOptions({
+      width: chartElement.clientWidth,
+      height: chartElement.clientHeight
+    });
+
+    drawPhaseZones();
+  }
+
+  function initialize() {
+    if (!createChart()) return;
+
+    chart.timeScale().subscribeVisibleTimeRangeChange(
+      drawPhaseZones
+    );
+
+    if (window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(redraw);
+      resizeObserver.observe(chartElement);
+    } else {
+      window.addEventListener("resize", redraw);
+    }
+
+    loadSnapshot();
+
+    refreshTimer = setInterval(loadSnapshot, 30000);
+  }
+
+  function waitForDependencies() {
+    if (!window.LightweightCharts ||
+        !window.GoldBotSnapshot) {
+      setTimeout(waitForDependencies, 300);
+      return;
+    }
+
+    initialize();
+  }
+
+  waitForDependencies();
+
+})();
+</script>
 <section id="gb-smc-terminal">
 <style>
 #gb-smc-terminal {
